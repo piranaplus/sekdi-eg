@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>التدريب — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.tr{max-width:820px;margin:0 auto;padding:18px 16px 40px}
+.h1{font-size:27px;font-weight:900;margin:8px 0 6px;line-height:1.35}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.panel h2{font-size:17px;margin:0 0 10px}
+.track{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;background:#fff}
+.track .n{flex:0 0 34px;height:34px;border-radius:10px;background:var(--cream);color:var(--teal);display:grid;place-items:center;font-weight:900;font-size:14px}
+.track b{font-size:15.5px}
+.track .m{color:var(--muted);font-size:13px;margin-top:2px}
+.steps{display:grid;gap:10px}
+.step{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.step i{flex:0 0 22px;height:22px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900}
+.f{margin:0 0 12px}
+.f label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:700}
+.f input,.f textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+.f textarea{min-height:90px;resize:vertical}
+.msg{display:none;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px;font-weight:700}
+.msg.ok{display:block;background:#E8F4F2;color:#0B5A53;border:1px solid #BFE0DA}
+.msg.err{display:block;background:#FDECEA;color:#8C1A12;border:1px solid #F3C9C4}
+.warn{background:#FFF6E5;border:1px solid #F0DDB4;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#6B4E12}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></div>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="programs.html" class="hide">البرامج</a><a href="login.html">دخول</a></nav>
+</div></header>
+
+<main class="tr">
+  <h1 class="h1">تدريب السياحة — مجاني، أونلاين، وبيبدأ بموافقة الإدارة</h1>
+  <p class="sub">بتتعلم شغل السياحة من الصفر: بيع، أوبريشن، تنظيم رحلات، وخدمة عملاء. التدريب على مسارات، وكل مسار بيديك مهارة تشتغل بيها فعلًا.</p>
+
+  <div id="msg" class="msg"></div>
+
+  <section class="panel">
+    <h2>المسارات</h2>
+    <div class="track"><span class="n">١</span><div><b>سيلز سياحة</b><div class="m">بيع البرامج والتذاكر · أسبوعان · عمولة على كل حجز</div></div></div>
+    <div class="track"><span class="n">٢</span><div><b>أوبريشن حجوزات</b><div class="m">متابعة الحجوزات والفنادق والطيران · ٣ أسابيع</div></div></div>
+    <div class="track"><span class="n">٣</span><div><b>تنظيم رحلات داخلية</b><div class="m">بناء برنامج رحلة وتسعيره · ٣ أسابيع</div></div></div>
+    <div class="track"><span class="n">٤</span><div><b>خدمة عملاء</b><div class="m">الرد والمتابعة والشكاوى · أسبوعان</div></div></div>
+  </section>
+
+  <section class="panel">
+    <h2>إزاي بيمشي</h2>
+    <div class="steps">
+      <div class="step"><i>١</i><span>تبعث طلبك من الفورم تحت، بكل اللي عايز تقوله.</span></div>
+      <div class="step"><i>٢</i><span>الإدارة بتراجع الطلبات وتكلم اللي مناسب للدور.</span></div>
+      <div class="step"><i>٣</i><span>بعد الموافقة تبدأ التدريب على المسار، والمحاكي مفتوح لك تتدرب عليه في أي وقت.</span></div>
+    </div>
+    <p class="warn" style="margin-top:12px">التدريب مجاني ومش بياخد فلوس منك في أي مرحلة.</p>
+  </section>
+
+  <section class="panel">
+    <h2>تقديم على التدريب</h2>
+    <form id="trForm" onsubmit="return false">
+      <div class="f"><label>الاسم</label><input id="name" type="text" autocomplete="name"></div>
+      <div class="f"><label>الموبايل</label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+      <div class="f"><label>المدينة</label><input id="city" type="text"></div>
+      <div class="f"><label>ليه عايز تتدرب؟ وإيه خبرتك لو فيه</label><textarea id="about"></textarea></div>
+      <button class="btn wide" id="send" type="submit">ابعت طلب التدريب</button>
+    </form>
+  </section>
+
+  <noscript>
+    <div class="panel"><p class="warn">الفورم محتاج جافاسكريبت عشان يتبعت. لو مش شغال عندك، كلّمنا على رقم الدعم.</p></div>
+  </noscript>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var U = "https://sunwvwvazcouzorfzalq.supabase.co";
+  var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
+  function $(id) { return document.getElementById(id); }
+  function msg(t, kind) { var m = $("msg"); m.className = "msg " + (kind || "err"); m.textContent = t; }
+
+  $("trForm").onsubmit = function () {
+    var name = $("name").value.replace(/^\s+|\s+$/g, "");
+    var phone = $("phone").value.replace(/[^0-9]/g, "");
+    var city = $("city").value.replace(/^\s+|\s+$/g, "");
+    var about = $("about").value.replace(/^\s+|\s+$/g, "");
+    if (name.length < 3) { msg("اكتب اسمك.", "err"); return false; }
+    if (phone.length < 10) { msg("اكتب رقم موبايل صحيح.", "err"); return false; }
+    var notes = "تقديم تدريب" + (city ? " — " + city : "") + (about ? " — " + about : "");
+    var btn = $("send");
+    btn.disabled = true; btn.textContent = "بنبعت…";
+    var ctl = null, timer = null;
+    try { ctl = new AbortController(); timer = setTimeout(function () { ctl.abort(); }, 8000); } catch (e) {}
+    fetch(U + "/rest/v1/service_requests", {
+      method: "POST",
+      headers: { apikey: K, Authorization: "Bearer " + K, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ service_id: null, name: name, phone: phone, notes: notes }),
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (r) {
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error("مش قادر أبعت الطلب دلوقتي. جرّب تاني.");
+      msg("وصلنا طلبك. الإدارة بتراجعه وهنكلمك لو في دور مناسب.", "ok");
+      $("trForm").reset();
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      msg("الشبكة مش بتوصل للسيرفر — جرّب تاني.", "err");
+    }).then(function () { btn.disabled = false; btn.textContent = "ابعت طلب التدريب"; });
+    return false;
+  };
+})();
+</script>
+</body>
+</html>
