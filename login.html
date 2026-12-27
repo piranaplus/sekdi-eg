@@ -67,6 +67,18 @@ document.addEventListener("DOMContentLoaded", function () {
     who.style.display = "block";
     who.innerHTML = "تم الدخول" + (name ? " — أهلاً " + S.esc(name) : "") + (phone ? " (" + S.esc(phone) + ")" : "") + " · <a href='index.html' style='font-weight:800;color:#0E6B63'>كمّل من الرئيسية</a>";
     document.getElementById("loginForm").style.display = "none";
+    /* لو الحساب حساب شركة، نوديه على طول لوحة الشركة */
+    var ss = S.sess();
+    var uid = (d && d.user && d.user.id) || (ss && ss.user && ss.user.id);
+    if (uid) {
+      try {
+        fetch(S.CFG.url + "/rest/v1/companies?owner=eq." + encodeURIComponent(uid) + "&select=id&limit=1", {
+          headers: { apikey: S.CFG.key, Authorization: "Bearer " + ((ss && ss.access_token) || S.CFG.key) }
+        }).then(function (r) { return r.json(); }).then(function (rows) {
+          if (rows && rows.length) { who.innerHTML += " · <a href='company-panel.html' style='font-weight:800;color:#0E6B63'>لوحة الشركة</a>"; location.href = "company-panel.html"; }
+        }).catch(function () {});
+      } catch (e) {}
+    }
   }
 
   var s = S.sess();
