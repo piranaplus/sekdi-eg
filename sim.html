@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محاكي الشغل — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.sm{max-width:820px;margin:0 auto;padding:18px 16px 40px}
+.h1{font-size:26px;font-weight:900;margin:8px 0 6px;line-height:1.35}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 14px}
+.tabs{display:flex;gap:8px;margin:0 0 14px}
+.tab{flex:1;text-align:center;padding:11px 8px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:800;font-size:14.5px;color:var(--ink2);cursor:pointer}
+.tab.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.panel h2{font-size:17px;margin:0 0 10px}
+.bar{height:10px;background:var(--cream);border-radius:99px;overflow:hidden;margin:8px 0 6px}
+.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
+.bar.hot i{background:#B42318}
+.kv{display:flex;justify-content:space-between;font-size:13.5px;color:#2C3532;margin:4px 0}
+.kv b{font-weight:900}
+.opt{display:block;width:100%;text-align:right;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;margin:0 0 9px;font-family:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--teal)}
+.opt .m{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.opt.pick{border-color:var(--teal);background:#F2FAF8}
+.msg{display:none;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px;font-weight:700}
+.msg.ok{display:block;background:#E8F4F2;color:#0B5A53;border:1px solid #BFE0DA}
+.msg.err{display:block;background:#FDECEA;color:#8C1A12;border:1px solid #F3C9C4}
+.warn{background:#FFF6E5;border:1px solid #F0DDB4;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#6B4E12}
+.big{font-size:34px;font-weight:900;color:var(--teal);line-height:1.1}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></div>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="training.html" class="hide">التدريب</a><a href="login.html">دخول</a></nav>
+</div></header>
+
+<main class="sm">
+  <h1 class="h1">محاكي الشغل — تتدرب من غير ما تخسر عميل حقيقي</h1>
+  <p class="sub">اتنين: محاكي الرحلة (تبني رحلة في ميزانية وتصرّف في أزمة)، ومحاكي المكتب (بتتعامل مع طلبات عملاء وتاخد قرارات). مفتوح لأي حد، ومفيش تسجيل.</p>
+
+  <div class="tabs">
+    <div class="tab on" id="tabTrip">محاكي الرحلة</div>
+    <div class="tab" id="tabOffice">محاكي المكتب</div>
+  </div>
+
+  <section id="trip">
+    <div class="panel">
+      <h2>١. اختار الرحلة</h2>
+      <div class="f" style="margin:0 0 10px"><label style="display:block;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:5px">الوجهة</label>
+        <select id="dest" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:16px">
+          <option value="aswan">أسوان</option><option value="luxor">الأقصر</option><option value="sharm">شرم الشيخ</option><option value="hurghada">الغردقة</option>
+        </select></div>
+      <div class="kv"><span>عدد الأيام</span><b id="daysVal">٤</b></div>
+      <input id="days" type="range" min="2" max="7" value="4" style="width:100%">
+      <div class="kv"><span>عدد الأفراد</span><b id="paxVal">٢</b></div>
+      <input id="pax" type="range" min="1" max="6" value="2" style="width:100%">
+      <div class="kv" style="margin-top:10px"><span>الميزانية</span><b id="budgetVal">٢٥٠٠٠ جنيه</b></div>
+      <button class="btn wide" id="startBtn" style="margin-top:10px">ابدأ</button>
+    </div>
+
+    <div id="game" class="hide">
+      <div class="panel">
+        <h2>الميزانية</h2>
+        <div class="bar" id="bar"><i id="barFill"></i></div>
+        <div class="kv"><span>اتصرف</span><b id="spent">٠</b></div>
+        <div class="kv"><span>فاضل</span><b id="left">٠</b></div>
+        <div class="kv"><span>السعر للفرد</span><b id="pp">٠</b></div>
+      </div>
+      <div class="panel" id="stagePanel">
+        <h2 id="stageTitle">—</h2>
+        <div id="options"></div>
+      </div>
+    </div>
+
+    <div id="result" class="hide">
+      <div class="panel">
+        <h2>النتيجة</h2>
+        <div class="big" id="score">٠</div>
+        <p class="sub" id="verdict" style="margin:6px 0 0">—</p>
+        <div id="breakdown" style="margin-top:10px"></div>
+        <button class="btn wide" id="againBtn" style="margin-top:12px">جرّب تاني</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="office" class="hide">
+    <div class="panel">
+      <h2>محاكي المكتب</h2>
+      <p class="sub" style="margin:0 0 10px">٣ مواقف حقيقية من شغل الأوبريشن. كل قرار بيأثر على رضا العميل والتكلفة.</p>
+      <div class="kv"><span>رضا العملاء</span><b id="sat">١٠٠٪</b></div>
+      <div class="bar" id="satBar"><i id="satFill" style="width:100%"></i></div>
+      <div class="kv"><span>التكلفة اللي اتسبب فيها</span><b id="cost">٠ جنيه</b></div>
+    </div>
+    <div class="panel">
+      <h2 id="caseTitle">—</h2>
+      <p id="caseBody" style="font-size:14.5px;margin:0 0 10px;color:#2C3532">—</p>
+      <div id="caseOptions"></div>
+    </div>
+    <div id="officeResult" class="hide">
+      <div class="panel">
+        <h2>النتيجة</h2>
+        <div class="big" id="oScore">٠</div>
+        <p class="sub" id="oVerdict" style="margin:6px 0 0">—</p>
+        <button class="btn wide" id="oAgain" style="margin-top:12px">جرّب تاني</button>
+      </div>
+    </div>
+  </section>
+
+  <noscript>
+    <div class="panel"><p class="warn">المحاكي محتاج جافاسكريبت عشان يشتغل.</p></div>
+  </noscript>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  function ar(n) {
+    var t = String(Math.round(n)), o = "", i, c;
+    for (i = 0; i < t.length; i++) { c = t.charAt(i); o += (c >= "0" && c <= "9") ? AR.charAt(parseInt(c, 10)) : c; }
+    return o;
+  }
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------- محاكي الرحلة ---------- */
+  var DEST = {
+    aswan: { name: "أسوان", hotel: 900, act: 400 },
+    luxor: { name: "الأقصر", hotel: 800, act: 350 },
+    sharm: { name: "شرم الشيخ", hotel: 1400, act: 600 },
+    hurghada: { name: "الغردقة", hotel: 1200, act: 500 }
+  };
+  var G = { step: 0, budget: 0, spent: 0, days: 4, pax: 2, dest: "aswan", picks: [], crisis: null, sat: 100 };
+
+  function money(n) { return ar(n) + " جنيه"; }
+
+  function paintBudget() {
+    var left = G.budget - G.spent;
+    var pct = Math.min(100, Math.round((G.spent / G.budget) * 100));
+    $("barFill").style.width = pct + "%";
+    $("bar").className = "bar" + (pct >= 100 ? " hot" : "");
+    $("spent").textContent = money(G.spent);
+    $("left").textContent = money(left);
+    $("pp").textContent = money(G.spent / G.pax);
+  }
+
+  var STEPS = ["hotel", "transport", "activity", "crisis"];
+
+  function stageHotel() {
+    var d = DEST[G.dest], base = d.hotel;
+    var opts = [
+      { t: "فندق ٣ نجوم", m: "نضيف ومكانه بعيد عن النيل", price: base * 0.7 * G.days },
+      { t: "فندق ٤ نجوم", m: "قريب من الكورنيش والفطار شامل", price: base * 1.0 * G.days },
+      { t: "فندق ٥ نجوم", m: "على النيل مباشرة ومسبح", price: base * 1.6 * G.days }
+    ];
+    return { title: "اختار الفندق (" + ar(G.days) + " ليالي)", opts: opts };
+  }
+  function stageTransport() {
+    var d = DEST[G.dest];
+    var opts = [
+      { t: "أتوبيس", m: "أرخص وأطول", price: 350 * G.pax },
+      { t: "قطر", m: "مريح وفي الميعاد", price: 700 * G.pax },
+      { t: "طيران", m: "أسرع وأغلى", price: 2200 * G.pax }
+    ];
+    return { title: "اختار المواصلات", opts: opts };
+  }
+  function stageActivity() {
+    var d = DEST[G.dest];
+    var opts = [
+      { t: "زيارة معالم أساسية", m: "المعابد والأسواق", price: d.act * G.pax },
+      { t: "رحلة نيلية / سفاري", m: "نشاط مميز", price: d.act * 1.8 * G.pax },
+      { t: "وقت حر بدون نشاط", m: "توفير", price: 0 }
+    ];
+    return { title: "اختار النشاط", opts: opts };
+  }
+  function stageCrisis() {
+    var c = [
+      { t: "الطيران لغى الرحلة", body: "العميل واقف في المطار ومعاه شنط. إيه أول حاجة تعملها؟",
+        opts: [
+          { t: "احجزله أقرب رحلة تانية على حسابنا", m: "تكلفة ٣٠٠٠ جنيه · العميل مبسوط", cost: 3000, sat: 0 },
+          { t: "رجّعله الفلوس وخلاص", m: "تكلفة صفر · العميل زعلان", cost: 0, sat: -30 },
+          { t: "سيبه يتصرف لحد ما تلاقي حل", m: "تكلفة صفر · العميل زعلان جدًا", cost: 0, sat: -50 }
+        ] },
+      { t: "الفندق أوفر بوكد", body: "الفندق مش لاقي الحجز. العميل وصل ومستني.",
+        opts: [
+          { t: "انقله فندق نفس المستوى فورًا", m: "تكلفة ١٥٠٠ جنيه · العميل راضي", cost: 1500, sat: 0 },
+          { t: "خليه يستنى في اللوبي ساعتين", m: "تكلفة صفر · العميل زعلان", cost: 0, sat: -20 },
+          { t: "انقله فندق أقل مستوى", m: "تكلفة صفر · العميل زعلان جدًا", cost: 0, sat: -40 }
+        ] }
+    ];
+    return { title: "أزمة", body: c[G.crisis % c.length].body, opts: c[G.crisis % c.length].opts, crisisData: c[G.crisis % c.length] };
+  }
+
+  function renderStage() {
+    var kind = STEPS[G.step];
+    var st = kind === "hotel" ? stageHotel() : kind === "transport" ? stageTransport() : kind === "activity" ? stageActivity() : stageCrisis();
+    $("stageTitle").textContent = st.title;
+    var box = $("options");
+    box.innerHTML = "";
+    if (st.body) {
+      var p = document.createElement("p");
+      p.style.cssText = "font-size:14.5px;margin:0 0 10px;color:#2C3532";
+      p.textContent = st.body;
+      box.appendChild(p);
+    }
+    for (var i = 0; i < st.opts.length; i++) {
+      (function (o, idx) {
+        var b = document.createElement("button");
+        b.className = "opt";
+        b.type = "button";
+        b.innerHTML = "<b>" + o.t + "</b><span class='m'>" + o.m + (o.price ? " · " + money(o.price) : "") + "</span>";
+        b.onclick = function () { pick(kind, o, st); };
+        box.appendChild(b);
+      })(st.opts[i], i);
+    }
+  }
+
+  function pick(kind, o, st) {
+    if (kind === "crisis") {
+      G.spent += (o.cost || 0);
+      G.sat += (o.sat || 0);
+      G.picks.push({ k: "crisis", t: o.t, price: o.cost || 0 });
+      paintBudget();
+      finish();
+      return;
+    }
+    G.spent += o.price;
+    G.picks.push({ k: kind, t: o.t, price: o.price });
+    paintBudget();
+    G.step++;
+    if (G.step < STEPS.length) {
+      if (G.spent > G.budget) {
+        $("stageTitle").textContent = "الميزانية خلصت";
+        $("options").innerHTML = "<p class='warn'>صرفت " + money(G.spent) + " من " + money(G.budget) + ". أي قرار جاي بيزود الخسارة — لاحظ إن اللي مش بيتحسب في الأول بيتحسب في الآخر.</p><button class='btn wide' type='button' id='contBtn' style='margin-top:10px'>كمّل وشوف النتيجة</button>";
+        $("contBtn").onclick = function () { G.step = STEPS.length - 1; renderStage(); };
+        return;
+      }
+      renderStage();
+    } else {
+      finish();
+    }
+  }
+
+  function finish() {
+    $("game").className = "hide";
+    $("result").className = "";
+    var over = G.spent - G.budget;
+    var bs = over <= 0 ? 60 : Math.max(0, 60 - Math.round((over / G.budget) * 120));
+    var ss = Math.round(Math.max(0, Math.min(100, G.sat)) * 0.4);
+    var score = Math.max(0, Math.min(100, bs + ss));
+    $("score").textContent = ar(score) + " / ١٠٠";
+    $("verdict").textContent = score >= 80 ? "شغل نضيف: رحلة في الميزانية والعميل مبسوط."
+      : score >= 55 ? "مقبول، بس فيه فلوس ضاعت أو عميل زعل."
+      : "الرحلة خرجت عن الميزانية أو العميل مش راضي. جرّب تظبط الاختيارات.";
+    var html = "";
+    for (var i = 0; i < G.picks.length; i++) {
+      html += "<div class='kv'><span>" + G.picks[i].t + "</span><b>" + money(G.picks[i].price) + "</b></div>";
+    }
+    html += "<div class='kv' style='border-top:1px solid var(--line);margin-top:8px;padding-top:8px'><span>الإجمالي</span><b>" + money(G.spent) + "</b></div>";
+    $("breakdown").innerHTML = html;
+  }
+
+  function startTrip() {
+    G.dest = $("dest").value;
+    G.days = parseInt($("days").value, 10);
+    G.pax = parseInt($("pax").value, 10);
+    G.budget = 6000 + G.days * 1800 * Math.max(1, G.pax * 0.55);
+    G.budget = Math.round(G.budget / 500) * 500;
+    G.spent = 0; G.step = 0; G.picks = []; G.sat = 100; G.crisis = Math.floor(Math.random() * 2);
+    $("budgetVal").textContent = money(G.budget);
+    $("game").className = "";
+    $("result").className = "hide";
+    paintBudget();
+    renderStage();
+  }
+
+  $("days").oninput = function () { $("daysVal").textContent = ar(this.value); };
+  $("pax").oninput = function () { $("paxVal").textContent = ar(this.value); };
+  $("startBtn").onclick = startTrip;
+  $("againBtn").onclick = function () { $("result").className = "hide"; startTrip(); };
+
+  /* ---------- محاكي المكتب ---------- */
+  var CASES = [
+    { t: "عميل عايز يغيّر تاريخ السفر", b: "الحجز مؤكد والفندق بياخد غرامة تغيير. العميل بيقول ظروف طارئة.",
+      o: [
+        { t: "غيّر التاريخ وامتص الغرامة", m: "رضا + · تكلفة ٦٠٠", sat: 10, cost: 600 },
+        { t: "غيّر التاريخ والعميل يدفع الغرامة", m: "رضا ثابت · تكلفة ٠", sat: 0, cost: 0 },
+        { t: "مفيش تغيير، السياسة سياسة", m: "رضا − · تكلفة ٠", sat: -20, cost: 0 }
+      ] },
+    { t: "شركة بتبعت برنامج ناقص", b: "برنامج ناقص فيه السعر والفنادق، ومنشور على المنصة.",
+      o: [
+        { t: "أوقفه وكلّم الشركة تكمّله", m: "رضا + · تكلفة ٠", sat: 10, cost: 0 },
+        { t: "سيبه لحد ما يكمّلوه", m: "رضا − · ممكن عميل يحجز على سعر غلط", sat: -25, cost: 0 },
+        { t: "أكمّل أنا البيانات من عندي", m: "رضا ٠ · خطر إن السعر يطلع غلط", sat: -10, cost: 0 }
+      ] },
+    { t: "عميل زعلان من تقييم رحلة", b: "رجع من الرحلة وبيدعي إن الفندق مش زي الصور.",
+      o: [
+        { t: "اسمعه وسجّل الشكوى وكلّم الشركة", m: "رضا + · تكلفة ٠", sat: 15, cost: 0 },
+        { t: "قدّمله خصم على الرحلة الجاية", m: "رضا + · تكلفة ٥٠٠", sat: 10, cost: 500 },
+        { t: "قولّه مفيش حاجة أقدر أعملها", m: "رضا − · تكلفة ٠", sat: -30, cost: 0 }
+      ] }
+  ];
+  var O = { i: 0, sat: 100, cost: 0 };
+  function paintOffice() {
+    $("sat").textContent = ar(O.sat) + "٪";
+    $("satFill").style.width = Math.max(0, Math.min(100, O.sat)) + "%";
+    $("satBar").className = "bar" + (O.sat < 50 ? " hot" : "");
+    $("cost").textContent = money(O.cost);
+  }
+  function renderCase() {
+    var c = CASES[O.i];
+    $("caseTitle").textContent = c.t;
+    $("caseBody").textContent = c.b;
+    var box = $("caseOptions");
+    box.innerHTML = "";
+    for (var i = 0; i < c.o.length; i++) {
+      (function (o) {
+        var b = document.createElement("button");
+        b.className = "opt"; b.type = "button";
+        b.innerHTML = "<b>" + o.t + "</b><span class='m'>" + o.m + "</span>";
+        b.onclick = function () { O.sat += o.sat; O.cost += o.cost; paintOffice(); O.i++; if (O.i < CASES.length) renderCase(); else finishOffice(); };
+        box.appendChild(b);
+      })(c.o[i]);
+    }
+  }
+  function finishOffice() {
+    $("officeResult").className = "";
+    var score = Math.max(0, Math.min(100, O.sat - Math.round(O.cost / 100)));
+    $("oScore").textContent = ar(score) + " / ١٠٠";
+    $("oVerdict").textContent = score >= 80 ? "قراراتك سليمة: العميل راضي والتكلفة تحت السيطرة."
+      : score >= 50 ? "مقبول، بس فيه قرارات كلّفت الشركة أو زعّلت عميل."
+      : "الشغل كده بيخسر عملاء. جرّب تاني.";
+  }
+  function startOffice() {
+    O = { i: 0, sat: 100, cost: 0 };
+    $("officeResult").className = "hide";
+    paintOffice(); renderCase();
+  }
+  $("oAgain").onclick = startOffice;
+
+  /* ---------- التابات ---------- */
+  $("tabTrip").onclick = function () {
+    $("tabTrip").className = "tab on"; $("tabOffice").className = "tab";
+    $("trip").className = ""; $("office").className = "hide";
+  };
+  $("tabOffice").onclick = function () {
+    $("tabOffice").className = "tab on"; $("tabTrip").className = "tab";
+    $("office").className = ""; $("trip").className = "hide";
+    if (!$("caseTitle").textContent || $("caseTitle").textContent === "—") startOffice();
+  };
+})();
+</script>
+</body>
+</html>
