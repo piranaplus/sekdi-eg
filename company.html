@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سجّل شركتك — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css?v=1">
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <a class="logo" href="index.html"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></a>
+    <nav class="nav">
+      <a href="index.html">الرئيسية</a>
+      <a href="programs.html">البرامج</a>
+      <a href="login.html">دخول</a>
+    </nav>
+  </div>
+</header>
+
+<section class="sec">
+  <div class="wrap">
+    <h2>سجّل شركتك</h2>
+    <p class="sub">شركات السياحة المرخّصة بس. ارفع السجل التجاري والبطاقة الضريبية والترخيص، وإحنا نراجعهم قبل ما تنشر أي برنامج.</p>
+
+    <form id="coForm" class="panel" style="max-width:640px">
+      <div id="msg" class="err" style="display:none"></div>
+
+      <h3 style="margin:0 0 10px;font-size:17px">بيانات الشركة</h3>
+      <div class="f"><label for="name">اسم الشركة</label><input id="name" required></div>
+      <div class="f"><label for="license">رقم الترخيص السياحي</label><input id="license" required></div>
+      <div class="f"><label for="cr">رقم السجل التجاري</label><input id="cr" required></div>
+      <div class="f"><label for="city">المدينة</label><input id="city" required></div>
+      <div class="f"><label for="contact">اسم المسؤول</label><input id="contact" required></div>
+      <div class="f"><label for="phone">موبايل الشركة</label><input id="phone" inputmode="tel" required placeholder="01xxxxxxxxx"></div>
+      <div class="f"><label for="email">إيميل الشركة</label><input id="email" type="email" required autocomplete="email"></div>
+      <div class="f"><label for="password">كلمة السر (٦ حروف على الأقل)</label><input id="password" type="password" required minlength="6" autocomplete="new-password"></div>
+
+      <h3 style="margin:18px 0 10px;font-size:17px">الأوراق</h3>
+      <div class="f"><label for="fLic">صورة الترخيص</label><input id="fLic" type="file" accept="image/*,.pdf"></div>
+      <div class="f"><label for="fCr">صورة السجل التجاري</label><input id="fCr" type="file" accept="image/*,.pdf"></div>
+      <div class="f"><label for="fTax">صورة البطاقة الضريبية</label><input id="fTax" type="file" accept="image/*,.pdf"></div>
+
+      <button class="btn wide" type="submit">ابعت الطلب للمراجعة</button>
+      <p style="font-size:12.5px;color:#5C6B70;margin:10px 0 0">بنراجع الورق يدويًا. أول ما يتم الاعتماد، تقدر تنشر برامجك من لوحة الشركة.</p>
+    </form>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap row">
+    <div>سيكدي SEKDI</div>
+    <div><a href="index.html">الرئيسية</a> · <a href="login.html">دخول</a></div>
+  </div>
+</footer>
+
+<script src="assets/app.js?v=1" defer></script>
+<script defer>
+document.addEventListener("DOMContentLoaded", function () {
+  var S = window.SEKDI; if (!S) return;
+  var msg = document.getElementById("msg");
+  var form = document.getElementById("coForm");
+
+  function up(bucket, path, file) {
+    var s = S.sess();
+    var headers = {
+      apikey: S.CFG.key,
+      Authorization: "Bearer " + (s && s.access_token ? s.access_token : S.CFG.key),
+      "Content-Type": (file && file.type) || "application/octet-stream",
+      "x-upsert": "true"
+    };
+    var ctl = null, timer = null;
+    try { if (typeof AbortController !== "undefined") ctl = new AbortController(); } catch (e) {}
+    if (ctl) timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 20000);
+    return fetch(S.CFG.url + "/storage/v1/object/" + bucket + "/" + path, {
+      method: "POST", headers: headers, body: file, signal: ctl ? ctl.signal : undefined
+    }).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error("رفع الملف فشل (" + res.status + ")");
+      return path;
+    }, function () {
+      if (timer) clearTimeout(timer);
+      throw new Error("النت قطع أثناء رفع الملف — جرّب تاني");
+    });
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var v = function (id) { return document.getElementById(id).value.trim(); };
+    var name = v("name"), license = v("license"), cr = v("cr"), city = v("city"),
+        contact = v("contact"), phone = v("phone").replace(/[^0-9]/g, ""), email = v("email"), pass = document.getElementById("password").value;
+
+    if (!name || !license || !cr || !city || !contact) { S.show(msg, "err", "كمّل بيانات الشركة."); return; }
+    if (phone.length < 10) { S.show(msg, "err", "اكتب موبايل صحيح."); return; }
+    if (pass.length < 6) { S.show(msg, "err", "كلمة السر ٦ حروف على الأقل."); return; }
+
+    var btn = form.querySelector("button"); btn.disabled = true; btn.textContent = "بنبعت…";
+
+    S.api("/auth/v1/signup", { method: "POST", body: { email: email, password: pass, data: { name: contact, phone: phone } } })
+      .then(function (d) {
+        if (!d || !d.access_token) throw new Error("اتعمل الحساب بس محتاج تأكيد الإيميل — بلّغنا.");
+        S.setSess(d);
+        var uid = d.user.id;
+        var jobs = [];
+        var fLic = document.getElementById("fLic").files[0],
+            fCr = document.getElementById("fCr").files[0],
+            fTax = document.getElementById("fTax").files[0];
+        if (fLic) jobs.push(up("company-docs", uid + "/license-" + Date.now() + "." + (fLic.name.split(".").pop() || "jpg"), fLic));
+        if (fCr) jobs.push(up("company-docs", uid + "/cr-" + Date.now() + "." + (fCr.name.split(".").pop() || "jpg"), fCr));
+        if (fTax) jobs.push(up("company-docs", uid + "/tax-" + Date.now() + "." + (fTax.name.split(".").pop() || "jpg"), fTax));
+        return Promise.all(jobs).then(function (paths) {
+          var row = {
+            owner: uid, name: name, license: license, cr_number: cr, city: city, country: "EG",
+            contact: contact, phone: phone, email: email, status: "pending",
+            license_url: paths[0] || null, cr_url: paths[1] || null, tax_url: paths[2] || null
+          };
+          return S.api("/rest/v1/profiles", {
+            method: "POST", auth: true, prefer: "resolution=merge-duplicates",
+            body: { id: uid, role: "company", name: contact, phone: phone, email: email }
+          }).catch(function () {}).then(function () {
+            return S.api("/rest/v1/companies", { method: "POST", auth: true, prefer: "return=representation", body: row });
+          });
+        });
+      })
+      .then(function () {
+        S.show(msg, "ok", "وصل طلبك. بنراجع الورق، وأول ما يتم الاعتماد هنبعتلك.");
+        form.reset();
+      })
+      .catch(function (e) {
+        var t = (e && e.message) || "حصلت مشكلة";
+        if (/already|exists|registered/i.test(t)) t = "الإيميل ده معمول بيه حساب قبل كده — جرّب تدخل.";
+        S.show(msg, "err", t);
+      })
+      .then(function () { btn.disabled = false; btn.textContent = "ابعت الطلب للمراجعة"; });
+  });
+});
+</script>
+</body>
+</html>

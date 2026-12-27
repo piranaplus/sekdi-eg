@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دخول — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css?v=1">
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <a class="logo" href="index.html"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></a>
+    <nav class="nav">
+      <a href="index.html">الرئيسية</a>
+      <a href="programs.html">البرامج</a>
+      <a class="cta" href="company.html">سجّل شركتك</a>
+    </nav>
+  </div>
+</header>
+
+<section class="sec">
+  <div class="wrap">
+    <h2>الدخول</h2>
+    <p class="sub">برقم موبايلك. مفيش رسالة تحقق ولا كود.</p>
+
+    <div class="panel">
+      <div id="msg" class="err" style="display:none"></div>
+
+      <div id="who" class="ok" style="display:none"></div>
+
+      <form id="loginForm">
+        <div class="f"><label for="phone">الموبايل</label><input id="phone" name="phone" inputmode="tel" required autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+        <div class="f"><label for="password">كلمة السر</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>
+        <button class="btn wide" type="submit">دخول</button>
+      </form>
+
+      <hr style="border:0;border-top:1px solid #E7DFCC;margin:18px 0">
+      <h3 style="margin:0 0 6px;font-size:17px">لسه مفيش حساب؟</h3>
+      <form id="signupForm">
+        <div class="f"><label for="sname">الاسم</label><input id="sname" name="sname" required autocomplete="name"></div>
+        <div class="f"><label for="sphone">الموبايل</label><input id="sphone" name="sphone" inputmode="tel" required autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+        <div class="f"><label for="spass">كلمة السر (٦ حروف على الأقل)</label><input id="spass" name="spass" type="password" required minlength="6" autocomplete="new-password"></div>
+        <button class="btn ghost wide" type="submit">اعمل حساب</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap row">
+    <div>سيكدي SEKDI</div>
+    <div><a href="index.html">الرئيسية</a> · <a href="programs.html">البرامج</a></div>
+  </div>
+</footer>
+
+<script src="assets/app.js?v=1" defer></script>
+<script defer>
+document.addEventListener("DOMContentLoaded", function () {
+  var S = window.SEKDI; if (!S) return;
+  var msg = document.getElementById("msg"), who = document.getElementById("who");
+
+  function afterLogin(d) {
+    var name = (d && d.user && d.user.user_metadata && d.user.user_metadata.name) || "";
+    var phone = (d && d.user && d.user.user_metadata && d.user.user_metadata.phone) || "";
+    who.className = "ok";
+    who.style.display = "block";
+    who.innerHTML = "تم الدخول" + (name ? " — أهلاً " + S.esc(name) : "") + (phone ? " (" + S.esc(phone) + ")" : "") + " · <a href='index.html' style='font-weight:800;color:#0E6B63'>كمّل من الرئيسية</a>";
+    document.getElementById("loginForm").style.display = "none";
+  }
+
+  var s = S.sess();
+  if (s && s.user) afterLogin(s);
+
+  document.getElementById("loginForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var phone = document.getElementById("phone").value.replace(/[^0-9]/g, "");
+    var pass = document.getElementById("password").value;
+    if (phone.length < 10) { S.show(msg, "err", "اكتب رقم موبايل صحيح."); return; }
+    var btn = ev.target.querySelector("button"); btn.disabled = true; btn.textContent = "بندخل…";
+    S.login(phone, pass).then(function (d) { S.hide(msg); afterLogin(d); })
+      .catch(function (e) {
+        var t = (e && e.message) || "";
+        if (/invalid|grant|credentials/i.test(t)) t = "الرقم أو كلمة السر غلط.";
+        S.show(msg, "err", t);
+      }).then(function () { btn.disabled = false; btn.textContent = "دخول"; });
+  });
+
+  document.getElementById("signupForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var name = document.getElementById("sname").value.trim();
+    var phone = document.getElementById("sphone").value.replace(/[^0-9]/g, "");
+    var pass = document.getElementById("spass").value;
+    if (name.length < 3) { S.show(msg, "err", "اكتب اسمك."); return; }
+    if (phone.length < 10) { S.show(msg, "err", "اكتب رقم موبايل صحيح."); return; }
+    if (pass.length < 6) { S.show(msg, "err", "كلمة السر ٦ حروف على الأقل."); return; }
+    var btn = ev.target.querySelector("button"); btn.disabled = true; btn.textContent = "بنعمل الحساب…";
+    S.signup(phone, pass, name).then(function (d) { S.hide(msg); afterLogin(d); })
+      .catch(function (e) {
+        var t = (e && e.message) || "";
+        if (/already|exists|registered/i.test(t)) t = "الرقم ده معمول بيه حساب قبل كده — جرّب تدخل.";
+        S.show(msg, "err", t);
+      }).then(function () { btn.disabled = false; btn.textContent = "اعمل حساب"; });
+  });
+});
+</script>
+</body>
+</html>

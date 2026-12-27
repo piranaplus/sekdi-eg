@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>البرنامج — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css?v=1">
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <a class="logo" href="index.html"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></a>
+    <nav class="nav">
+      <a href="index.html">الرئيسية</a>
+      <a href="programs.html">البرامج</a>
+      <a href="login.html">دخول</a>
+      <a class="cta" href="company.html">سجّل شركتك</a>
+    </nav>
+  </div>
+</header>
+
+<section class="sec">
+  <div class="wrap">
+    <p><a href="programs.html" style="color:#0E6B63;font-weight:800">← كل البرامج</a></p>
+    <h2 id="title">البرنامج</h2>
+    <p class="sub" id="meta"></p>
+
+    <div class="panel" style="max-width:100%;margin-bottom:16px">
+      <p id="details" style="margin:0;color:#12333A">بيتحمّل…</p>
+      <p id="dates" style="margin:10px 0 0;color:#5C6B70;font-size:14px"></p>
+      <p style="margin:12px 0 0;font-size:15px"><b>السعر:</b> عند الطلب — الشركة بتبعتلك عرض سعر بعد ما تكلمك.</p>
+    </div>
+
+    <h3 style="margin:0 0 8px">اطلب عرض سعر</h3>
+    <p class="sub">سيب بياناتك، والشركة هتكلمك بالسعر النهائي. مفيش دفع على المنصة.</p>
+    <form id="rfq" class="panel" style="max-width:100%">
+      <div id="msg" class="err" style="display:none"></div>
+      <div class="f"><label for="name">الاسم</label><input id="name" name="name" required autocomplete="name"></div>
+      <div class="f"><label for="phone">الموبايل</label><input id="phone" name="phone" inputmode="tel" required autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+      <div class="f"><label for="adults">عدد الأفراد</label><input id="adults" name="adults" type="number" min="1" value="2"></div>
+      <div class="f"><label for="notes">ملاحظات (اختياري)</label><textarea id="notes" name="notes" rows="2"></textarea></div>
+      <button class="btn wide" type="submit">ابعت الطلب</button>
+      <p style="font-size:12.5px;color:#5C6B70;margin:10px 0 0">لما تبعت، الشركة بتشوف طلبك وترد عليك. بياناتك مش بتظهر لأي حد تاني.</p>
+    </form>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap row">
+    <div>سيكدي SEKDI</div>
+    <div><a href="programs.html">البرامج</a> · <a href="index.html">الرئيسية</a></div>
+  </div>
+</footer>
+
+<script src="assets/app.js?v=1" defer></script>
+<script defer>
+document.addEventListener("DOMContentLoaded", function () {
+  var S = window.SEKDI; if (!S) return;
+  var msg = document.getElementById("msg");
+  var m = /[?&]id=([^&]+)/.exec(location.search);
+  var id = m ? decodeURIComponent(m[1]) : "";
+  var titleEl = document.getElementById("title"), metaEl = document.getElementById("meta"),
+      detEl = document.getElementById("details"), datesEl = document.getElementById("dates");
+
+  if (!id) {
+    titleEl.textContent = "البرنامج مش محدد";
+    detEl.textContent = "افتح البرنامج من صفحة البرامج.";
+    document.getElementById("rfq").style.display = "none";
+    return;
+  }
+
+  try {
+    S.api("/rest/v1/public_programs?select=*&id=eq." + encodeURIComponent(id)).then(function (rows) {
+      var p = rows && rows[0];
+      if (!p) {
+        titleEl.textContent = "البرنامج مش موجود";
+        detEl.textContent = "يمكن اتشال أو اللينك قديم. ارجع لصفحة البرامج.";
+        document.getElementById("rfq").style.display = "none";
+        return;
+      }
+      titleEl.textContent = p.title || "برنامج";
+      metaEl.textContent = [p.city, p.country, p.days ? p.days + " يوم" : ""].filter(Boolean).join(" · ");
+      detEl.textContent = p.details || "التفاصيل عند الشركة.";
+      if (p.dates && p.dates.length) datesEl.textContent = "مواعيد متاحة: " + p.dates.join(" · ");
+      document.title = (p.title || "برنامج") + " — سيكدي";
+    }).catch(function (e) {
+      detEl.textContent = "مش قادرين نحمّل البرنامج دلوقتي: " + (e && e.message ? e.message : "");
+    });
+  } catch (e) {
+    detEl.textContent = "مش قادرين نحمّل البرنامج دلوقتي.";
+  }
+
+  document.getElementById("rfq").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var name = document.getElementById("name").value.trim();
+    var phone = document.getElementById("phone").value.replace(/[^0-9]/g, "");
+    var adults = Number(document.getElementById("adults").value) || 1;
+    var notes = document.getElementById("notes").value.trim();
+    if (name.length < 3) { S.show(msg, "err", "اكتب اسمك."); return; }
+    if (phone.length < 10) { S.show(msg, "err", "اكتب رقم موبايل صحيح."); return; }
+    var btn = ev.target.querySelector("button");
+    btn.disabled = true; btn.textContent = "بنبعت…";
+    S.api("/rest/v1/rpc/quote_request", {
+      method: "POST",
+      body: { p_program: id, p_name: name, p_phone: phone, p_adults: adults, p_children: 0, p_date: null, p_notes: notes }
+    }).then(function (r) {
+      S.show(msg, "ok", "طلبك وصل — رقم الطلب " + ((r && r.code) || "") + ". الشركة هتكلمك على " + phone + ".");
+      ev.target.reset();
+    }).catch(function (e) {
+      S.show(msg, "err", "مش قادرين نبعت الطلب: " + (e && e.message ? e.message : ""));
+    }).then(function () {
+      btn.disabled = false; btn.textContent = "ابعت الطلب";
+    });
+  });
+});
+</script>
+</body>
+</html>
