@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة الإدارة — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.admin{max-width:720px;margin:0 auto;padding:18px 16px 40px}
+.h1{font-size:26px;font-weight:900;margin:8px 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.panel h2{font-size:17px;margin:0 0 10px}
+.f{margin:0 0 12px}
+.f label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:700}
+.f input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+.msg{display:none;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px;font-weight:700}
+.msg.ok{display:block;background:#E8F4F2;color:#0B5A53;border:1px solid #BFE0DA}
+.msg.err{display:block;background:#FDECEA;color:#8C1A12;border:1px solid #F3C9C4}
+.code{direction:ltr;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:2px;font-weight:800;background:#0B1F24;color:#F1E4C3;border-radius:12px;padding:16px 10px;margin:10px 0}
+.warn{background:#FFF6E5;border:1px solid #F0DDB4;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#6B4E12}
+.row{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;background:#fff}
+.row b{font-size:16px}
+.row .m{color:var(--muted);font-size:13px;margin-top:2px}
+.row a.doc{display:inline-block;margin:8px 6px 0 0;font-size:13px;font-weight:800;color:var(--teal);border-bottom:1.5px solid var(--teal)}
+.hide{display:none}
+.mono{font-size:12.5px;color:var(--muted);word-break:break-all}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></div>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="programs.html" class="hide">البرامج</a><a id="out" class="hide" href="#">خروج</a></nav>
+</div></header>
+
+<main class="admin">
+  <h1 class="h1">لوحة الإدارة</h1>
+  <p class="sub">مراجعة الشركات اللي مستنية الموافقة.</p>
+
+  <div id="msg" class="msg"></div>
+
+  <!-- أول مرة: إعداد كلمة المرور -->
+  <section id="setup" class="panel hide">
+    <h2>إعداد حساب المالك</h2>
+    <p class="sub" style="margin-bottom:12px">دي أول مرة. اختار كلمة مرور للمالك. الباسورد بيتحفظ مشفّر، ومحدش بيشوفه.</p>
+    <form id="setupForm" onsubmit="return false">
+      <div class="f"><label>كلمة المرور (٨ حروف على الأقل)</label><input id="sp" type="password" autocomplete="new-password" minlength="8"></div>
+      <div class="f"><label>تأكيد كلمة المرور</label><input id="sp2" type="password" autocomplete="new-password" minlength="8"></div>
+      <button class="btn wide" id="setupBtn" type="submit">حفظ كلمة المرور</button>
+    </form>
+  </section>
+
+  <!-- تسجيل الدخول -->
+  <section id="login" class="panel">
+    <h2>دخول المالك</h2>
+    <form id="loginForm" onsubmit="return false">
+      <div class="f"><label>كلمة المرور</label><input id="lp" type="password" autocomplete="current-password"></div>
+      <button class="btn wide" id="loginBtn" type="submit">دخول</button>
+    </form>
+    <p style="margin:12px 0 0"><a id="forgotLink" href="#" style="font-size:13.5px;font-weight:800;color:var(--teal);border-bottom:1.5px solid var(--teal)">نسيت كلمة المرور</a></p>
+  </section>
+
+  <!-- استرجاع -->
+  <section id="recover" class="panel hide">
+    <h2>استرجاع بكود الاحتياط</h2>
+    <p class="sub" style="margin-bottom:12px">اكتب الكود اللي ظهرلك وقت الإعداد.</p>
+    <form id="recForm" onsubmit="return false">
+      <div class="f"><label>كود الاحتياط</label><input id="rc" type="text" autocomplete="off" placeholder="SKD-XXXX-XXXX-XXXX"></div>
+      <button class="btn wide" id="recBtn" type="submit">تحقق من الكود</button>
+    </form>
+  </section>
+
+  <!-- الكود بيظهر مرة واحدة -->
+  <section id="codepanel" class="panel hide">
+    <h2>كود الاحتياط — يظهر مرة واحدة بس</h2>
+    <p class="sub" style="margin-bottom:10px">صوّره أو اكتبه دلوقتي. لو ضيّعته مش هيظهر تاني، وساعتها الدعم بيعيد التعيين.</p>
+    <div class="code" id="codeBox">—</div>
+    <p class="warn">ده الكود الوحيد لاسترجاع الحساب. محدش في المنصة بيشوفه.</p>
+    <button class="btn gold wide" id="doneBtn" style="margin-top:12px">حفظته، كمّل</button>
+  </section>
+
+  <!-- اللوحة -->
+  <section id="dash" class="hide">
+    <div class="panel">
+      <h2 style="margin-bottom:6px">شركات مستنية الموافقة</h2>
+      <p class="sub" id="dashSub" style="margin:0 0 12px">—</p>
+      <div id="list"></div>
+    </div>
+  </section>
+
+  <noscript>
+    <div class="panel"><p class="warn">الصفحة دي محتاجة جافاسكريبت عشان تتكلم مع السيرفر. لو مش شغال عندك، افتحها من متصفح تاني.</p></div>
+  </noscript>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var U = "https://sunwvwvazcouzorfzalq.supabase.co";
+  var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
+  var OWNER = "owner@sekdi.local";
+  var tok = null;
+
+  function $(id) { return document.getElementById(id); }
+  function show(id, on) {
+    var e = $(id); if (!e) return;
+    e.className = e.className.replace(/\bhide\b/g, "").replace(/\s+/g, " ").replace(/^ | $/g, "");
+    if (!on) e.className = (e.className + " hide").replace(/\s+/g, " ");
+  }
+  function msg(t, kind) {
+    var m = $("msg");
+    m.className = "msg " + (kind || "err");
+    m.textContent = t;
+  }
+  function clearMsg() { $("msg").className = "msg"; $("msg").textContent = ""; }
+
+  function req(path, opts) {
+    opts = opts || {};
+    var headers = { "apikey": K, "Content-Type": "application/json" };
+    if (opts.token !== false) headers["Authorization"] = "Bearer " + (opts.bearer || tok || K);
+    if (opts.headers) for (var h in opts.headers) headers[h] = opts.headers[h];
+    var ctl = null, timer = null;
+    try { ctl = new AbortController(); timer = setTimeout(function () { ctl.abort(); }, 8000); } catch (e) {}
+    return fetch(U + path, { method: opts.method || "GET", headers: headers, body: opts.body, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) {
+        if (timer) clearTimeout(timer);
+        return r.text().then(function (t) {
+          var d = null;
+          try { d = t ? JSON.parse(t) : null; } catch (e) { d = null; }
+          return { ok: r.ok, status: r.status, data: d };
+        });
+      });
+  }
+
+  function sha256(s) {
+    if (!window.crypto || !window.crypto.subtle) return Promise.reject(new Error("no_crypto"));
+    var enc = new TextEncoder().encode(s);
+    return window.crypto.subtle.digest("SHA-256", enc).then(function (buf) {
+      var b = new Uint8Array(buf), out = "";
+      for (var i = 0; i < b.length; i++) out += ("0" + b[i].toString(16)).slice(-2);
+      return out;
+    });
+  }
+
+  function genCode() {
+    var abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "SKD";
+    for (var g = 0; g < 3; g++) {
+      out += "-";
+      for (var i = 0; i < 4; i++) {
+        var r;
+        if (window.crypto && window.crypto.getRandomValues) {
+          var a = new Uint32Array(1); window.crypto.getRandomValues(a); r = a[0] % abc.length;
+        } else { r = Math.floor(Math.random() * abc.length); }
+        out += abc.charAt(r);
+      }
+    }
+    return out;
+  }
+
+  function login(password) {
+    return req("/auth/v1/token?grant_type=password", {
+      method: "POST", token: false,
+      body: JSON.stringify({ email: OWNER, password: password })
+    }).then(function (r) {
+      if (!r.ok || !r.data || !r.data.access_token) {
+        var e = (r.data && (r.data.error_description || r.data.msg || r.data.error)) || "";
+        if (/invalid|credentials/i.test(e) || r.status === 400) throw new Error("بيانات الدخول مش صح.");
+        throw new Error("مش قادر أدخل دلوقتي. جرّب تاني.");
+      }
+      tok = r.data.access_token;
+      return tok;
+    });
+  }
+
+  function loadPending() {
+    return req("/rest/v1/admin_companies?status=eq.pending&select=id,name,city,license,phone,email,created_at,license_url,cr_url,tax_url&order=created_at.desc", {}).then(function (r) {
+      if (r.status === 401 || r.status === 403) throw new Error("الجلسة انتهت. سجّل دخول تاني.");
+      if (!r.ok) throw new Error("مش قادر أجيب القايمة. جرّب تاني.");
+      var rows = r.data || [], list = $("list");
+      $("dashSub").textContent = rows.length ? ("في " + arNum(rows.length) + " شركة مستنية.") : "مفيش شركات مستنية دلوقتي.";
+      if (!rows.length) { list.innerHTML = '<div class="row"><b>كله متظبط</b><div class="m">مفيش طلبات جديدة.</div></div>'; }
+      else {
+        var html = "";
+        for (var i = 0; i < rows.length; i++) {
+          var c = rows[i];
+          var d = (c.created_at || "").slice(0, 10);
+          html += '<div class="row"><b>' + esc(c.name || "بدون اسم") + '</b>'
+            + '<div class="m">' + esc(c.city || "—") + " · ترخيص " + esc(c.license || "—") + " · " + esc(d) + '</div>'
+            + '<div class="m">' + esc(c.phone || "") + (c.email ? " · " + esc(c.email) : "") + '</div>'
+            + (c.license_url ? '<a class="doc" href="' + esc(c.license_url) + '" target="_blank" rel="noopener">الترخيص</a>' : "")
+            + (c.cr_url ? '<a class="doc" href="' + esc(c.cr_url) + '" target="_blank" rel="noopener">السجل التجاري</a>' : "")
+            + (c.tax_url ? '<a class="doc" href="' + esc(c.tax_url) + '" target="_blank" rel="noopener">البطاقة الضريبية</a>' : "")
+            + '</div>';
+        }
+        list.innerHTML = html;
+      }
+      show("login", false); show("setup", false); show("recover", false); show("codepanel", false); show("dash", true);
+      show("out", true);
+      return rows.length;
+    });
+  }
+
+  function arNum(n) {
+    var d = "0123456789".replace(/\d/g, function (x) { return "\u066" + (x === "0" ? "0" : x); }), out = "", t = String(n);
+    for (var i = 0; i < t.length; i++) { var c = parseInt(t.charAt(i), 10); out += (isNaN(c) ? t.charAt(i) : d.charAt(c)); }
+    return out;
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+
+  function boot() {
+    req("/rest/v1/rpc/owner_state", { method: "POST", body: "{}" }).then(function (r) {
+      var needs = !(r.data && r.data.needs_setup === false);
+      if (!needs) { show("login", true); show("setup", false); return; }
+      var m = /[?&]k=([^&]+)/.exec(location.search || "");
+      show("login", false);
+      if (!m) { msg("رابط الإعداد ناقص. افتح الرابط اللي فيه الكود.", "err"); return; }
+      show("setup", true);
+      $("setupBtn").setAttribute("data-k", decodeURIComponent(m[1]));
+    }).catch(function () {
+      msg("مش قادر أوصل للسيرفر. اتأكد من النت وجرّب تاني.", "err");
+      show("login", true);
+    });
+  }
+
+  $("setupForm").onsubmit = function () {
+    var k = $("setupBtn").getAttribute("data-k") || "";
+    var p = $("sp").value, p2 = $("sp2").value;
+    if (p.length < 8) { msg("كلمة المرور لازم ٨ حروف على الأقل.", "err"); return false; }
+    if (p !== p2) { msg("كلمتين المرور مش زي بعض.", "err"); return false; }
+    clearMsg();
+    $("setupBtn").disabled = true;
+    $("setupBtn").textContent = "بنحفظ…";
+    var code = genCode();
+    req("/auth/v1/signup", { method: "POST", token: false, body: JSON.stringify({ email: OWNER, password: p }) })
+      .then(function (r) {
+        if (r.ok && r.data && r.data.access_token) { tok = r.data.access_token; return tok; }
+        return login(p); // الحساب موجود من محاولة قديمة
+      })
+      .then(function () { return sha256(code); })
+      .then(function (hash) {
+        return req("/rest/v1/rpc/owner_setup", { method: "POST", body: JSON.stringify({ p_token: k, p_recovery_hash: hash }) });
+      })
+      .then(function (r) {
+        if (!r.ok || !r.data || r.data.ok !== true) {
+          var e = (r.data && r.data.err) || "";
+          if (e === "bad_token") throw new Error("كود الإعداد مش صح أو مستخدم قبل كده.");
+          throw new Error("الإعداد مكملش. جرّب تاني.");
+        }
+        show("setup", false); show("login", false); show("recover", false);
+        $("codeBox").textContent = code;
+        show("codepanel", true);
+        show("out", true);
+        return 1;
+      })
+      .catch(function (e) { msg(e.message || "حصلت مشكلة.", "err"); })
+      .then(function () { $("setupBtn").disabled = false; $("setupBtn").textContent = "حفظ كلمة المرور"; });
+    return false;
+  };
+
+  $("doneBtn").onclick = function () { clearMsg(); loadPending().catch(function (e) { msg(e.message, "err"); }); };
+
+  $("loginForm").onsubmit = function () {
+    var p = $("lp").value;
+    if (!p) { msg("اكتب كلمة المرور.", "err"); return false; }
+    clearMsg();
+    $("loginBtn").disabled = true; $("loginBtn").textContent = "بندخل…";
+    login(p).then(function () { return loadPending(); })
+      .catch(function (e) { msg(e.message || "مش قادر أدخل.", "err"); })
+      .then(function () { $("loginBtn").disabled = false; $("loginBtn").textContent = "دخول"; });
+    return false;
+  };
+
+  $("forgotLink").onclick = function () { clearMsg(); show("login", false); show("recover", true); return false; };
+
+  $("recForm").onsubmit = function () {
+    var c = ($("rc").value || "").replace(/\s/g, "").toUpperCase();
+    if (!c) { msg("اكتب الكود.", "err"); return false; }
+    clearMsg();
+    $("recBtn").disabled = true;
+    sha256(c).then(function (h) {
+      return req("/rest/v1/rpc/owner_recovery_ok", { method: "POST", body: JSON.stringify({ p_hash: h }) });
+    }).then(function (r) {
+      if (r.data === true) { msg("الكود صح. لإعادة تعيين كلمة المرور كلّم الدعم من نفس رقمك المسجل، والتعيين بيتم في نفس اليوم.", "ok"); }
+      else { msg("الكود مش صح. جرّب تاني.", "err"); }
+    }).catch(function () { msg("مش قادر أتحقق دلوقتي. جرّب تاني.", "err"); })
+      .then(function () { $("recBtn").disabled = false; });
+    return false;
+  };
+
+  $("out").onclick = function () { tok = null; show("dash", false); show("out", false); show("login", true); clearMsg(); return false; };
+
+  try { boot(); } catch (e) { msg("حصلت مشكلة في تحميل الصفحة.", "err"); }
+})();
+</script>
+</body>
+</html>

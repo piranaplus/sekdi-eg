@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سيكدي — تصميم ٣</title>
+<style>
+:root{--cream:#F3ECDF;--paper:#FAF6EE;--teal:#0A3B36;--teal2:#12554E;--ink:#141A18;--dim:#5F6A66;--rule:rgba(20,26,24,.16)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.75}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+.mast{border-bottom:2px solid var(--ink);background:var(--cream);position:sticky;top:0;z-index:9}
+.mast .in{display:flex;align-items:baseline;gap:12px;padding:11px 18px 9px;max-width:1080px;margin:0 auto}
+.logo{font-size:26px;font-weight:900;letter-spacing:-1px;line-height:1}
+.lat{font-size:10px;letter-spacing:3px;font-weight:800;color:var(--dim)}
+.mast nav{margin-inline-start:auto;display:flex;gap:14px;font-size:12.5px;font-weight:700;color:var(--dim)}
+.mast nav a.on{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:2px}
+@media(max-width:640px){.mast nav a.hide{display:none}}
+.hero{padding-top:22px}
+.eyebrow{font-size:11px;letter-spacing:2.5px;font-weight:800;color:var(--teal2);text-transform:uppercase;margin-bottom:10px}
+h1{margin:0 0 14px;font-size:42px;line-height:1.06;font-weight:900;letter-spacing:-1.6px}
+h1 .u{color:var(--teal)}
+@media(max-width:640px){h1{font-size:33px;letter-spacing:-1px}}
+.stand{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:end;border-top:1px solid var(--rule);padding-top:12px}
+@media(max-width:640px){.stand{grid-template-columns:1fr}}
+.stand p{margin:0;font-size:15px;color:#2C3532}
+.meta{font-size:11.5px;letter-spacing:1.5px;color:var(--dim);font-weight:700;text-align:left}
+.strip{display:grid;grid-template-columns:2fr 1fr;gap:6px;margin-top:18px}
+.strip img{width:100%;height:270px;object-fit:cover;display:block;filter:saturate(.95)}
+.strip .col{display:grid;grid-template-rows:1fr 1fr;gap:6px}
+.strip .col img{height:132px}
+@media(max-width:640px){.strip img{height:220px}.strip .col img{height:107px}}
+.idx{padding-top:26px}
+.idx h2{font-size:13px;letter-spacing:2.5px;font-weight:800;color:var(--teal2);margin:0 0 8px;text-transform:uppercase}
+.row{display:grid;grid-template-columns:36px 1fr 96px;gap:11px;align-items:center;padding:13px 0;border-top:1px solid var(--rule)}
+.row .n{font-size:12.5px;font-weight:900;color:var(--teal);background:rgba(10,59,54,.09);border-radius:7px;padding:5px 0;text-align:center;letter-spacing:1px;direction:ltr}
+.row h3{margin:0;font-size:17.5px;font-weight:900;letter-spacing:-.4px;line-height:1.4}
+.row p{margin:2px 0 0;font-size:12.5px;color:var(--dim)}
+.row img{width:96px;height:68px;object-fit:cover;display:block}
+.row .go{font-size:12px;font-weight:800;color:var(--teal);border-bottom:1.5px solid var(--teal)}
+.quote{background:var(--teal);color:#EFE9DC;margin:28px 0 0;padding:30px 0}
+.quote .in{max-width:1080px;margin:0 auto;padding:0 18px}
+.quote p{margin:0;font-size:24px;line-height:1.45;font-weight:900;letter-spacing:-.6px;max-width:640px}
+.quote span{display:block;margin-top:12px;font-size:12px;letter-spacing:2px;color:#9FBDB6;font-weight:800}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding-top:26px}
+@media(max-width:640px){.cols{grid-template-columns:1fr;gap:14px}}
+.cols h4{margin:0 0 3px;font-size:15px;font-weight:900;border-top:2px solid var(--ink);padding-top:8px}
+.cols p{margin:0;font-size:13px;color:#3A4340}
+.foot{border-top:2px solid var(--ink);margin-top:26px;padding:16px 0 34px;font-size:11.5px;letter-spacing:1.4px;color:var(--dim);font-weight:700}
+</style>
+</head>
+<body>
+<header class="mast"><div class="in">
+  <span class="logo">سيكدي</span><span class="lat">SEKDI</span>
+  <nav><a class="on" href="#">الرئيسية</a><a class="hide" href="#">البرامج</a><a class="hide" href="#">الشركات</a><a class="hide" href="#">دخول</a></nav>
+</div></header>
+
+<div class="wrap hero">
+  <div class="eyebrow">منصة سياحة · العدد الأول</div>
+  <h1>البرامج السياحية <span class="u">من شركات مرخّصة</span>، والسعر على لسان الشركة.</h1>
+  <div class="stand">
+    <p>سيكدي بتجمع برامج شركات السياحة اللي رفعت ورقها في مكان واحد. تختار برنامج، تبعت طلب، والشركة تكلمك وتقولك السعر. مفيش دفع أونلاين، ومفيش أسعار مخترعة من المنصة.</p>
+    <div class="meta">الأقصر · أسوان · البحر الأحمر · تركيا</div>
+  </div>
+  <div class="strip">
+    <img src="img/luxor.jpg" alt="الأقصر">
+    <div class="col"><img src="img/aswan.jpg" alt="أسوان"><img src="img/nile.jpg" alt="النيل"></div>
+  </div>
+</div>
+
+<div class="wrap idx">
+  <h2>دليل البرامج</h2>
+  <a class="row" href="#"><span class="n">٠١</span><div><h3>أسوان ٤ أيام نايل كروز</h3><p>نايل كروز · ٤ أيام · شركة مرخّصة</p></div><img src="img/aswan.jpg" alt="أسوان"></a>
+  <a class="row" href="#"><span class="n">٠٢</span><div><h3>الأقصر ٣ أيام</h3><p>سياحة داخلية · ٣ أيام · شركة مرخّصة</p></div><img src="img/luxor.jpg" alt="الأقصر"></a>
+  <a class="row" href="#"><span class="n">٠٣</span><div><h3>إسطنبول ٥ أيام</h3><p>سياحة خارجية · ٥ أيام · شركة مرخّصة</p></div><img src="img/istanbul.jpg" alt="إسطنبول"></a>
+  <a class="row" href="#"><span class="n">٠٤</span><div><h3>شرم الشيخ ٥ أيام</h3><p>بحر · ٥ أيام · شركة مرخّصة</p></div><img src="img/sharm.jpg" alt="شرم"></a>
+  <div class="row" style="border-bottom:1px solid var(--rule)"><span class="n">—</span><div><h3>بتفتح شركة سياحة؟</h3><p>ارفع ترخيصك وسجلك التجاري وبطاقتك الضريبية</p></div><span class="go">سجّل</span></div>
+</div>
+
+<section class="quote"><div class="in">
+  <p>«السعر بتحدده الشركة بعد ما تكلم العميل. المنصة مبتحددش سعر ومبتاخدش نسبة من العميل.»</p>
+  <span>سياسة سيكدي</span>
+</div></section>
+
+<div class="wrap cols">
+  <div><h4>ورق قبل النشر</h4><p>كل شركة بترفع ترخيصها وسجلها التجاري وبطاقتها الضريبية، وبيتراجعوا قبل ما برامجها تظهر.</p></div>
+  <div><h4>الدفع للشركة</h4><p>مفيش بوابة دفع. بعد الموافقة على الحجز، العميل بيحوّل للشركة مباشرة.</p></div>
+  <div><h4>رقمك محفوظ</h4><p>رقم العميل مبيظهرش للشركة غير بعد تأكيد الحجز.</p></div>
+</div>
+
+<footer class="foot"><div class="wrap">سيكدي SEKDI · منصة برامج سياحية من شركات مرخّصة</div></footer>
+</body>
+</html>

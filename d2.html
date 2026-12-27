@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سيكدي — تصميم ٢</title>
+<style>
+:root{--bg:#FFFDF9;--sand:#F6EFE3;--ink:#1B1F23;--dim:#6B7076;--acc:#0E7A6B;--acc2:#0A5C51;--line:#EAE2D4}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.85}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+.top{background:rgba(255,253,249,.92);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:9}
+.top .in{display:flex;align-items:center;gap:10px;padding:13px 18px;max-width:1080px;margin:0 auto}
+.mk{width:34px;height:34px;border-radius:11px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px}
+.nm{font-weight:900;font-size:18px}
+.nav{margin-inline-start:auto;display:flex;gap:14px;font-size:14px;color:var(--dim)}
+.nav a.cta{background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-weight:800}
+@media(max-width:640px){.nav a.hide{display:none}}
+.hero{padding:16px 18px 0;max-width:1080px;margin:0 auto}
+.photo{position:relative;border-radius:28px;overflow:hidden;box-shadow:0 18px 40px rgba(27,31,35,.14)}
+.photo img{width:100%;height:330px;object-fit:cover;display:block}
+.photo .cap{position:absolute;inset:auto 0 0 0;padding:74px 20px 22px;background:linear-gradient(180deg,rgba(15,20,22,0) 0%,rgba(15,20,22,.50) 34%,rgba(15,20,22,.90) 72%,rgba(15,20,22,.96) 100%);color:#fff}
+.photo .cap h1{text-shadow:0 2px 14px rgba(0,0,0,.55);margin:0 0 6px;font-size:30px;line-height:1.3;font-weight:900}
+.photo .cap p{margin:0;font-size:14px;color:#F0F4F1;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+@media(max-width:640px){.photo img{height:270px}.photo .cap h1{text-shadow:0 2px 14px rgba(0,0,0,.55);font-size:25px}}
+.search{align-items:flex-end;margin:-26px auto 0;position:relative;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 30px rgba(27,31,35,.10);padding:12px;display:flex;gap:10px;flex-wrap:wrap;max-width:640px}
+.search .f{flex:1;min-width:130px}
+.search label{display:block;font-size:11.5px;color:var(--dim);margin-bottom:3px;font-weight:700}
+.search select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--sand);font-family:inherit;font-size:14.5px;color:var(--ink)}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:13px 22px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer}
+.btn:hover{background:var(--acc2)}
+.sec{padding:34px 0 0}
+.sec h2{font-size:22px;margin:0 0 3px;font-weight:900}
+.sec .sub{color:var(--dim);font-size:14px;margin:0 0 16px}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 6px 18px rgba(27,31,35,.06);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(27,31,35,.12)}
+.card img{width:100%;height:158px;object-fit:cover;display:block}
+.card .b{padding:14px 16px 17px}
+.card h3{margin:0 0 3px;font-size:17px;font-weight:800}
+.card p{margin:0;color:var(--dim);font-size:13.5px}
+.pill{display:inline-block;margin-top:10px;background:var(--sand);color:var(--acc2);border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:800}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.tile{background:var(--sand);border-radius:20px;padding:18px 16px;text-align:center;position:relative;overflow:hidden}
+.tile:before{content:"";position:absolute;top:0;right:0;left:0;height:4px;background:var(--acc)}
+.tile b{display:block;font-size:15.5px;margin:4px 0 2px}
+.tile span{color:var(--dim);font-size:12.5px}
+.trust{background:var(--sand);margin-top:34px;padding:18px 0}
+.trust .in{display:flex;gap:20px;flex-wrap:wrap;font-size:13.5px;color:#4B5257}
+.trust b{color:var(--acc2)}
+.foot{padding:24px 0 34px;color:var(--dim);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <span class="mk">S</span><span class="nm">سيكدي</span>
+  <nav class="nav"><a href="#">الرئيسية</a><a href="#" class="hide">البرامج</a><a href="#" class="hide">دخول</a><a class="cta" href="#">سجّل شركتك</a></nav>
+</div></header>
+
+<div class="hero">
+  <div class="photo">
+    <img src="img/luxor.jpg" alt="الأقصر">
+    <div class="cap">
+      <h1>سافر مع شركة مرخّصة، مش مع أي حد</h1>
+      <p>برامج سياحية من شركات رافعة ورقها. تختار برنامجك، تبعت طلب، والشركة تكلمك بالسعر.</p>
+    </div>
+  </div>
+  <form class="search" onsubmit="return false">
+    <div class="f"><label>الوجهة</label><select><option>كل الوجهات</option><option>أسوان</option><option>الأقصر</option><option>شرم الشيخ</option></select></div>
+    <div class="f"><label>نوع الرحلة</label><select><option>كل الأنواع</option><option>نايل كروز</option><option>سياحة داخلية</option><option>سياحة خارجية</option></select></div>
+    <button class="btn" type="submit">دوّر</button>
+  </form>
+</div>
+
+<section class="sec"><div class="wrap">
+  <h2>برامج النهارده</h2>
+  <p class="sub">اختار وابعت طلب، مفيش دفع أونلاين</p>
+  <div class="cards">
+    <a class="card" href="#"><img src="img/aswan.jpg" alt="أسوان"><div class="b"><h3>أسوان ٤ أيام نايل كروز</h3><p>أسوان · ٤ أيام</p><span class="pill">اطلب عرض سعر</span></div></a>
+    <a class="card" href="#"><img src="img/hurghada.jpg" alt="الغردقة"><div class="b"><h3>الغردقة ٥ أيام</h3><p>البحر الأحمر · ٥ أيام</p><span class="pill">اطلب عرض سعر</span></div></a>
+    <a class="card" href="#"><img src="img/istanbul.jpg" alt="إسطنبول"><div class="b"><h3>إسطنبول ٥ أيام</h3><p>تركيا · ٥ أيام</p><span class="pill">اطلب عرض سعر</span></div></a>
+  </div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <h2>بتدوّر على إيه؟</h2>
+  <p class="sub">كل الأقسام</p>
+  <div class="tiles">
+    <a class="tile" href="#"><b>سياحة داخلية</b><span>الأقصر وأسوان</span></a>
+    <a class="tile" href="#"><b>سياحة خارجية</b><span>تركيا وأوروبا</span></a>
+    <a class="tile" href="#"><b>نايل كروز</b><span>بين الأقصر وأسوان</span></a>
+    <a class="tile" href="#"><b>فنادق وطيران</b><span>حجوزات</span></a>
+  </div>
+</div></section>
+
+<section class="trust"><div class="wrap in">
+  <span><b>ورق الشركة</b> بيتشاف قبل النشر</span>
+  <span><b>الدفع</b> للشركة مباشرة</span>
+  <span><b>السعر</b> الشركة بتحدده بعد ما تكلمك</span>
+</div></section>
+
+<footer class="foot">سيكدي SEKDI — برامج شركات السياحة المرخّصة في مكان واحد.</footer>
+</body>
+</html>
