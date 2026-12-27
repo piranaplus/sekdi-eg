@@ -201,8 +201,11 @@
   }
 
   function arNum(n) {
-    var d = "0123456789".replace(/\d/g, function (x) { return "\u066" + (x === "0" ? "0" : x); }), out = "", t = String(n);
-    for (var i = 0; i < t.length; i++) { var c = parseInt(t.charAt(i), 10); out += (isNaN(c) ? t.charAt(i) : d.charAt(c)); }
+    var d = "٠١٢٣٤٥٦٧٨٩", out = "", t = String(n);
+    for (var i = 0; i < t.length; i++) {
+      var c = parseInt(t.charAt(i), 10);
+      out += (isNaN(c) ? t.charAt(i) : d.charAt(c));
+    }
     return out;
   }
 
