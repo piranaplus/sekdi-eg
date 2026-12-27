@@ -73,8 +73,8 @@
 
   /* ---------- الحساب ---------- */
   function phoneEmail(phone) {
+    /* نفس صيغة الحسابات القديمة بالظبط: الأرقام زي ما هي + @phone.sekdi.local */
     var d = String(phone || "").replace(/[^0-9]/g, "");
-    if (d.indexOf("0") === 0) d = "2" + d;
     return d + "@phone.sekdi.local";
   }
 
