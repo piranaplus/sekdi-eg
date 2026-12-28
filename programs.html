@@ -59,7 +59,7 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=2" defer></script>
+<script src="assets/app.js?v=3" defer></script>
 <script defer>
 document.addEventListener("DOMContentLoaded", function () {
   var S = window.SEKDI, msg = document.getElementById("msg"), box = document.getElementById("list");
@@ -96,7 +96,7 @@ document.addEventListener("DOMContentLoaded", function () {
         var x = out[j];
         html += '<a class="card" href="program.html?id=' + encodeURIComponent(x.id) + '">'
           + '<div class="body"><h3>' + S.esc(x.title) + '</h3>'
-          + '<p>' + S.esc(x.city || "") + (x.days ? " · " + S.esc(x.days) + " يوم" : "") + '</p>'
+          + '<p>' + S.esc(x.city || "") + (x.days ? " · " + S.ar(x.days) + " يوم" : "") + '</p>'
           + '<p style="margin-top:6px;color:var(--sand2);font-weight:800">اطلب عرض سعر</p></div></a>';
       }
       box.innerHTML = html;

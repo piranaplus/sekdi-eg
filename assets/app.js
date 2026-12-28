@@ -14,6 +14,9 @@
   function esc(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
+  function ar(s) {
+    return String(s == null ? "" : s).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(+d); });
+  }
 
   /* ---------- الجلسة ---------- */
   function sess() {
@@ -124,7 +127,7 @@
   }
 
   window.SEKDI = {
-    $: $, $$: $all, esc: esc, api: api, sess: sess, setSess: setSess,
+    $: $, $$: $all, esc: esc, ar: ar, api: api, sess: sess, setSess: setSess,
     show: show, hide: hide, login: login, signup: signup,
     loadPrograms: loadPrograms, money: money, guard: guard, phoneEmail: phoneEmail, CFG: CFG
   };

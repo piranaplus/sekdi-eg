@@ -53,7 +53,7 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=2" defer></script>
+<script src="assets/app.js?v=3" defer></script>
 <script defer>
 document.addEventListener("DOMContentLoaded", function () {
   var S = window.SEKDI; if (!S) return;
@@ -80,7 +80,7 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
       titleEl.textContent = p.title || "برنامج";
-      metaEl.textContent = [p.city, p.country, p.days ? p.days + " يوم" : ""].filter(Boolean).join(" · ");
+      metaEl.textContent = [p.city, p.country, p.days ? S.ar(p.days) + " يوم" : ""].filter(Boolean).join(" · ");
       detEl.textContent = p.details || "التفاصيل عند الشركة.";
       if (p.dates && p.dates.length) datesEl.textContent = "مواعيد متاحة: " + p.dates.join(" · ");
       document.title = (p.title || "برنامج") + " — سيكدي";

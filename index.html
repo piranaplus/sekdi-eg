@@ -91,7 +91,7 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=2" defer></script>
+<script src="assets/app.js?v=3" defer></script>
 <script defer>
 /* تحسين بس: لو الجافاسكريبت مش شغال، الصفحة كلها ظاهرة فوق عادي. */
 document.addEventListener("DOMContentLoaded", function () {
@@ -108,7 +108,7 @@ document.addEventListener("DOMContentLoaded", function () {
         var p = rows[i];
         html += '<a class="card" href="program.html?id=' + encodeURIComponent(p.id) + '">'
           + '<div class="body"><h3>' + S.esc(p.title) + '</h3>'
-          + '<p>' + S.esc(p.city || "") + (p.days ? " · " + S.esc(p.days) + " يوم" : "") + '</p>'
+          + '<p>' + S.esc(p.city || "") + (p.days ? " · " + S.ar(p.days) + " يوم" : "") + '</p>'
           + '<p style="margin-top:6px;color:var(--sand2);font-weight:800">اطلب عرض سعر</p></div></a>';
       }
       box.innerHTML = html;
