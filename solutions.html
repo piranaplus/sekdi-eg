@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حلول سيكدي — اوصف رحلتك واستلم عروض</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.sol{max-width:760px;margin:0 auto;padding:18px 16px 44px}
+.h1{font-size:26px;font-weight:900;margin:8px 0 6px;line-height:1.35}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 16px;line-height:1.8}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.panel h2{font-size:17px;margin:0 0 10px}
+.f{margin:0 0 12px}
+.f label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:700}
+.f input,.f textarea,.f select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{display:none;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px;font-weight:700}
+.msg.ok{display:block;background:rgba(95,208,188,.12);color:#5FD0BC;border:1px solid rgba(95,208,188,.35)}
+.msg.err{display:block;background:rgba(255,138,122,.12);color:#FF9A8C;border:1px solid rgba(255,138,122,.35)}
+.hide{display:none}
+.warn{background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.35);border-radius:10px;padding:10px 12px;font-size:13.5px;color:#E4C25B}
+.steps{display:grid;gap:10px;margin:0 0 16px}
+.step{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.step i{flex:0 0 24px;height:24px;border-radius:50%;background:var(--teal);color:#0A1218;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:900}
+.step b{display:block;font-size:14.5px;margin-bottom:2px}
+.step span{font-size:13px;color:var(--muted);line-height:1.7}
+.code{direction:ltr;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;letter-spacing:2px;font-weight:800;background:#050B0F;color:var(--sand2);border-radius:10px;padding:10px;margin:6px 0}
+.off{border:1px solid var(--line);border-radius:14px;padding:13px;margin:0 0 10px;background:var(--card)}
+.off .t{font-size:16px;font-weight:900}
+.off .m{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.8}
+.off .p{font-size:18px;font-weight:900;color:var(--sand2);margin-top:6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts button,.acts a{border-radius:10px;padding:9px 13px;font-size:13px;font-weight:800;font-family:inherit;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;text-decoration:none}
+.acts .go{background:var(--sand);border-color:var(--sand);color:#0A1218}
+.empty{color:var(--muted);font-size:13.5px;padding:8px 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></div>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="programs.html">البرامج</a><a href="account.html">حسابي</a></nav>
+</div></header>
+
+<main class="sol">
+  <h1 class="h1">اوصف رحلتك، والشركات المرخّصة تبعتلك عروضها</h1>
+  <p class="sub">مش محتاج تدور على برنامج جاهز. اكتب الوجهة والمواعيد والميزانية، وطلبك يوصل لشركات السياحة المرخّصة على سيكدي، وكل شركة تبعتلك عرضها بالسعر الكامل. تختار اللي يناسبك، ومفيش أي دفع على المنصة.</p>
+
+  <div id="msg" class="msg"></div>
+
+  <div class="steps">
+    <div class="step"><i>١</i><div><b>اوصف رحلتك</b><span>الوجهة، المواعيد، عدد الأفراد، وميزانيتك لو حابب.</span></div></div>
+    <div class="step"><i>٢</i><div><b>استلم العروض</b><span>الشركات المرخّصة تبعتلك عروضها بالسعر والتفاصيل.</span></div></div>
+    <div class="step"><i>٣</i><div><b>اختار وكمّل</b><span>تختار العرض، ويتحول لحجز بكود تتابعه من حسابك.</span></div></div>
+  </div>
+
+  <section id="formPanel" class="panel">
+    <h2>طلب جديد</h2>
+    <form id="sf" onsubmit="return false">
+      <div class="grid2">
+        <div class="f"><label for="sName">الاسم</label><input id="sName" autocomplete="name" required></div>
+        <div class="f"><label for="sPhone">الموبايل</label><input id="sPhone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required></div>
+      </div>
+      <div class="f"><label for="sDest">الوجهة أو نوع الرحلة</label><input id="sDest" placeholder="مثال: تركيا ٧ أيام، أو نايل كروز" required></div>
+      <div class="grid2">
+        <div class="f"><label for="sFrom">من تاريخ</label><input id="sFrom" type="date"></div>
+        <div class="f"><label for="sTo">لحد تاريخ</label><input id="sTo" type="date"></div>
+      </div>
+      <div class="grid2">
+        <div class="f"><label for="sAdults">عدد الأفراد</label><input id="sAdults" type="number" min="1" value="2" inputmode="numeric"></div>
+        <div class="f"><label for="sKids">عدد الأطفال</label><input id="sKids" type="number" min="0" value="0" inputmode="numeric"></div>
+      </div>
+      <div class="f"><label for="sBudget">ميزانيتك (اختياري)</label><input id="sBudget" type="number" min="0" inputmode="numeric" placeholder="بالجنيه"></div>
+      <div class="f"><label for="sNotes">تفاصيل تساعد الشركات (اختياري)</label><textarea id="sNotes" rows="3" placeholder="فنادق معينة، مستوى الإقامة، أكل، أنشطة…"></textarea></div>
+      <button class="btn wide" id="sBtn" type="submit">ابعت الطلب للشركات</button>
+      <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">طلبك محمي برقم سري بيظهرلك مرة واحدة. من غيره محدش يفتح طلبك.</p>
+    </form>
+  </section>
+
+  <section id="donePanel" class="panel hide">
+    <h2>طلبك وصل</h2>
+    <p class="sub" style="margin:0 0 8px">احفظ الكود والرقم السري — بيهم تفتح طلبك وتشوف العروض اللي وصلت.</p>
+    <div class="code" id="dCode">—</div>
+    <div class="code" id="dPin">—</div>
+    <p class="warn">الرقم السري مش بيظهر تاني. صوّره أو اكتبه دلوقتي.</p>
+    <div class="acts">
+      <button class="go" id="trackBtn" type="button">تابع طلبك دلوقتي</button>
+      <a href="account.html">حسابي</a>
+    </div>
+  </section>
+
+  <section id="trackPanel" class="panel">
+    <h2>متابعة طلب</h2>
+    <form id="tf" onsubmit="return false">
+      <div class="grid2">
+        <div class="f"><label for="tCode">كود الطلب</label><input id="tCode" placeholder="SOL-XXXXX" autocomplete="off"></div>
+        <div class="f"><label for="tPin">الرقم السري</label><input id="tPin" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off"></div>
+      </div>
+      <button class="btn wide" id="tBtn" type="submit">افتح الطلب</button>
+    </form>
+  </section>
+
+  <section id="viewPanel" class="hide">
+    <div class="panel">
+      <h2 id="vTitle">—</h2>
+      <p class="sub" id="vMeta" style="margin:0"></p>
+    </div>
+    <div class="panel">
+      <h2>العروض اللي وصلت</h2>
+      <div id="offers"></div>
+    </div>
+    <p><a href="account.html" style="color:var(--teal);font-weight:800">رجوع لحسابي</a></p>
+  </section>
+
+  <section id="myPanel" class="panel hide">
+    <h2>طلباتي</h2>
+    <div id="myList"></div>
+  </section>
+
+  <noscript>
+    <div class="panel"><p class="warn">الصفحة دي محتاجة جافاسكريبت عشان تبعت الطلب وتشوف العروض.</p></div>
+  </noscript>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var U = "https://sunwvwvazcouzorfzalq.supabase.co";
+  var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
+  var SKEY = "sekdi.sess.v1";
+  var CUR = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+  function arNum(n) {
+    var d = "٠١٢٣٤٥٦٧٨٩", out = "", t = String(n == null ? "" : n);
+    for (var i = 0; i < t.length; i++) { var c = parseInt(t.charAt(i), 10); out += (isNaN(c) ? t.charAt(i) : d.charAt(c)); }
+    return out;
+  }
+  function money(n) {
+    var v = Number(n || 0);
+    return arNum((Math.round(v * 100) / 100).toFixed(2).replace(/\.00$/, "")) + " جنيه";
+  }
+  function day(s) { return s ? arNum(String(s).slice(0, 10)) : "—"; }
+  function msg(t, kind) { var m = $("msg"); m.className = "msg " + (kind || "err"); m.textContent = t; if (!t) m.className = "msg"; }
+  function show(id, on) {
+    var e = $(id); if (!e) return;
+    var c = e.className.replace(/\bhide\b/g, "").replace(/\s+/g, " ").replace(/^ | $/g, "");
+    e.className = on ? c : (c + " hide").replace(/\s+/g, " ");
+  }
+  function sess() { try { return JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { return null; } }
+
+  function api(path, body) {
+    var s = sess();
+    var headers = { apikey: K, "Content-Type": "application/json" };
+    headers.Authorization = "Bearer " + (s && s.access_token ? s.access_token : K);
+    return fetch(U + path, { method: "POST", headers: headers, body: JSON.stringify(body || {}) })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var d = null;
+          try { d = t ? JSON.parse(t) : null; } catch (e) { d = null; }
+          if (!r.ok) {
+            var m = (d && (d.message || d.hint)) || "";
+            throw new Error(m || "مش قادر أكمل الطلب دلوقتي.");
+          }
+          return d;
+        });
+      }, function () { throw new Error("الشبكة مش بتوصل — جرّب تاني."); });
+  }
+
+  var ST = { new: "مستني عروض", collecting: "بيستقبل عروض", offers: "فيه عروض", chosen: "تم اختيار عرض", closed: "مقفول", cancelled: "ملغي" };
+
+  $("sf").onsubmit = function () {
+    var name = $("sName").value.trim(), phone = $("sPhone").value.replace(/[^0-9]/g, "");
+    var dest = $("sDest").value.trim();
+    if (name.length < 3) { msg("اكتب اسمك.", "err"); return false; }
+    if (phone.length < 10) { msg("اكتب رقم موبايل صحيح.", "err"); return false; }
+    if (dest.length < 3) { msg("اكتب الوجهة أو نوع الرحلة.", "err"); return false; }
+    var from = $("sFrom").value || null, to = $("sTo").value || null;
+    if (from && to && to < from) { msg("تاريخ الرجوع قبل تاريخ السفر.", "err"); return false; }
+    var budget = Number($("sBudget").value || 0);
+    msg("");
+    var btn = $("sBtn"); btn.disabled = true; btn.textContent = "بنبعت…";
+    api("/rest/v1/rpc/solution_create_request", {
+      p_name: name, p_phone: phone, p_email: null, p_destination: dest,
+      p_from: from, p_to: to,
+      p_adults: Number($("sAdults").value || 1), p_children: Number($("sKids").value || 0),
+      p_budget: budget > 0 ? budget : null,
+      p_notes: $("sNotes").value.trim() || null
+    }).then(function (r) {
+      show("formPanel", false);
+      show("donePanel", true);
+      $("dCode").textContent = "الكود: " + (r.code || "");
+      $("dPin").textContent = "الرقم السري: " + (r.pin || "");
+      $("trackBtn").onclick = function () { $("tCode").value = r.code; $("tPin").value = r.pin; openRequest(r.code, r.pin); };
+    }).catch(function (e) { msg(e.message || "حصلت مشكلة.", "err"); })
+      .then(function () { btn.disabled = false; btn.textContent = "ابعت الطلب للشركات"; });
+    return false;
+  };
+
+  $("tf").onsubmit = function () {
+    var c = ($("tCode").value || "").trim().toUpperCase();
+    var p = ($("tPin").value || "").replace(/[^0-9]/g, "");
+    if (c.length < 4) { msg("اكتب كود الطلب.", "err"); return false; }
+    openRequest(c, p);
+    return false;
+  };
+
+  function openRequest(code, pin) {
+    msg("");
+    $("tBtn").disabled = true; $("tBtn").textContent = "بنفتح…";
+    api("/rest/v1/rpc/solution_open", { p_code: code, p_pin: pin }).then(function (d) {
+      if (!d || !d.code) throw new Error("مفيش طلب بالكود ده.");
+      CUR = d;
+      $("vTitle").textContent = d.destination || "طلب رحلة";
+      var meta = [];
+      if (d.date_from || d.date_to) meta.push("من " + day(d.date_from) + " لـ " + day(d.date_to));
+      meta.push(arNum(d.adults || 0) + " فرد" + (d.children ? " + " + arNum(d.children) + " طفل" : ""));
+      if (d.budget) meta.push("ميزانية " + money(d.budget));
+      meta.push("الحالة: " + (ST[d.status] || d.status || "—"));
+      $("vMeta").textContent = meta.join(" · ");
+      drawOffers(d.offers || []);
+      show("trackPanel", false);
+      show("viewPanel", true);
+    }).catch(function (e) {
+      var m = (e && e.message) || "";
+      msg(/pin/i.test(m) ? "الرقم السري مش صح." : (m || "مش قادر أفتح الطلب."), "err");
+    }).then(function () { $("tBtn").disabled = false; $("tBtn").textContent = "افتح الطلب"; });
+  }
+
+  function drawOffers(offers) {
+    var box = $("offers");
+    if (!offers.length) {
+      box.innerHTML = '<div class="empty">لسه مفيش عروض. الشركات المرخّصة بتشوف طلبك وتبعت عرضها، وكل ما يوصل عرض هيظهر هنا.</div>';
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < offers.length; i++) {
+      var o = offers[i];
+      var chosen = o.status === "chosen";
+      html += '<div class="off"><div class="t">' + esc(o.company || "شركة") + (chosen ? ' <span style="font-size:12px;color:#5FD0BC">(اخترته)</span>' : "") + '</div>'
+        + '<div class="m">' + esc(o.title || "") + (o.days ? " · " + arNum(o.days) + " أيام" : "") + (o.license ? " · ترخيص " + esc(o.license) : "") + '</div>'
+        + (o.details ? '<div class="m">' + esc(o.details) + '</div>' : "")
+        + '<div class="p">' + money(o.price) + '</div>'
+        + '<div class="acts">'
+        + (chosen ? '<a class="go" href="account.html">شوف حجزك</a>'
+                  : '<button class="go" data-offer="' + esc(o.id) + '">اختار العرض ده</button>')
+        + '</div></div>';
+    }
+    box.innerHTML = html;
+    var bs = box.getElementsByTagName("button");
+    for (var j = 0; j < bs.length; j++) {
+      bs[j].onclick = function () {
+        var id = this.getAttribute("data-offer"), self = this;
+        if (!CUR) return;
+        var nm = CUR.customer_name || prompt("اسمك؟") || "";
+        var ph = prompt("رقم موبايلك؟", "") || "";
+        if (!nm || !ph) return;
+        self.disabled = true;
+        api("/rest/v1/rpc/solution_accept_offer", { p_offer: id, p_name: nm, p_phone: ph.replace(/[^0-9]/g, ""), p_email: null, p_notes: null })
+          .then(function (b) {
+            var code = (b && b.code) || "";
+            msg("تم اختيار العرض — كود الحجز " + code + ". الشركة هتكلمك لتأكيد التفاصيل.", "ok");
+            var a = document.createElement("p");
+            a.innerHTML = '<a class="btn wide" href="trip.html?code=' + encodeURIComponent(code) + '">افتح حساب الرحلة</a>';
+            box.appendChild(a);
+            openRequest(CUR.code, $("tPin").value);
+          })
+          .catch(function (e) { msg(e.message || "مش قادر أختار العرض.", "err"); self.disabled = false; });
+      };
+    }
+  }
+
+  function loadMine() {
+    var s = sess();
+    if (!s || !s.user || !s.user.id) return;
+    fetch(U + "/rest/v1/my_solution_requests?select=code,destination,date_from,date_to,status,offers_count,booking_code&order=created_at.desc&limit=20", {
+      headers: { apikey: K, Authorization: "Bearer " + (s.access_token || K) }
+    }).then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (!rows || !rows.length) return;
+        var html = "";
+        for (var i = 0; i < rows.length; i++) {
+          var x = rows[i];
+          html += '<div class="off"><div class="t">' + esc(x.destination || "طلب") + '</div>'
+            + '<div class="m">' + day(x.date_from) + " · " + (ST[x.status] || x.status)
+            + " · عروض: " + arNum(x.offers_count || 0) + (x.booking_code ? " · حجز " + esc(x.booking_code) : "") + '</div>'
+            + '<div class="acts"><button class="go" data-my="' + esc(x.code) + '">افتح</button></div></div>';
+        }
+        $("myList").innerHTML = html;
+        show("myPanel", true);
+        var bs = $("myList").getElementsByTagName("button");
+        for (var j = 0; j < bs.length; j++) {
+          bs[j].onclick = function () { $("tCode").value = this.getAttribute("data-my"); $("tPin").value = ""; openRequest(this.getAttribute("data-my"), ""); };
+        }
+      }, function () { return null; });
+  }
+
+  loadMine();
+})();
+</script>
+</body>
+</html>

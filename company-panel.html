@@ -117,6 +117,12 @@
     </form>
   </section>
 
+  <section id="tabSq" class="panel hide">
+    <h2>طلبات العملاء</h2>
+    <p class="sub" id="sqSub" style="margin:0 0 12px">—</p>
+    <div id="sqList"></div>
+  </section>
+
   <section id="tabBk" class="panel hide">
     <h2>حجوزاتك</h2>
     <p class="sub" id="bkSub" style="margin:0 0 12px">—</p>
@@ -147,7 +153,7 @@
   var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
   var SKEY = "sekdi.sess.v1";
   var TAB = "pr";
-  var CO = null, PROGS = [], BOOKS = [];
+  var CO = null, PROGS = [], BOOKS = [], REQS = [];
   var FILES = [];
 
   function $(id) { return document.getElementById(id); }
@@ -228,10 +234,13 @@
   }
 
   function drawTabs() {
-    var tabs = [["pr", "برامجي"], ["bk", "حجوزاتي"], ["pf", "أرباحي"]];
+    var open = 0;
+    for (var k = 0; k < REQS.length; k++) if (!REQS[k].my_offer_id) open++;
+    var tabs = [["pr", "برامجي"], ["sq", "طلبات العملاء", open], ["bk", "حجوزاتي"], ["pf", "أرباحي"]];
     var html = "";
     for (var i = 0; i < tabs.length; i++) {
-      html += '<button class="tab' + (TAB === tabs[i][0] ? " on" : "") + '" data-tab="' + tabs[i][0] + '">' + esc(tabs[i][1]) + '</button>';
+      html += '<button class="tab' + (TAB === tabs[i][0] ? " on" : "") + '" data-tab="' + tabs[i][0] + '">' + esc(tabs[i][1])
+        + (tabs[i][2] ? ' <span style="font-size:12px;opacity:.85">(' + arNum(tabs[i][2]) + ')</span>' : "") + '</button>';
     }
     $("tabs").innerHTML = html;
     var bs = $("tabs").getElementsByTagName("button");
@@ -243,9 +252,11 @@
   function paintTabs() {
     drawTabs();
     show("tabPr", TAB === "pr");
+    show("tabSq", TAB === "sq");
     show("tabBk", TAB === "bk");
     show("tabPf", TAB === "pf");
     if (TAB === "pr") drawPrograms();
+    if (TAB === "sq") drawRequests();
     if (TAB === "bk") drawBookings();
     if (TAB === "pf") drawProfit();
   }
@@ -275,6 +286,74 @@
         + '<a href="program.html?id=' + encodeURIComponent(p.id) + '">شوف صفحة البرنامج</a></div>';
     }
     list.innerHTML = html;
+  }
+
+  function drawRequests() {
+    var list = $("sqList");
+    if (!REQS.length) {
+      $("sqSub").textContent = "مفيش طلبات عملاء مفتوحة دلوقتي. أول ما عميل يوصف رحلته هتلاقيها هنا.";
+      list.innerHTML = "";
+      return;
+    }
+    $("sqSub").textContent = "عندك " + arNum(REQS.length) + " طلب.";
+    var html = "";
+    for (var i = 0; i < REQS.length; i++) {
+      var r = REQS[i];
+      var bits = [];
+      if (r.date_from || r.date_to) bits.push("من " + day(r.date_from) + " لـ " + day(r.date_to));
+      bits.push(arNum(r.adults || 0) + " فرد" + (r.children ? " + " + arNum(r.children) + " طفل" : ""));
+      if (r.budget) bits.push("ميزانية العميل: " + money(r.budget));
+      var mine = r.my_offer_id
+        ? '<div class="m" style="color:#5FD0BC">عرضك: ' + money(r.my_offer_price) + '</div>'
+        : '<div class="m">لسه مبعتش عرض.</div>';
+      html += '<div class="pr"><b>' + esc(r.destination || "طلب") + '</b>'
+        + '<div class="m">' + bits.join(" · ") + " · " + day(r.created_at) + '</div>'
+        + (r.notes ? '<div class="m">' + esc(r.notes) + '</div>' : "")
+        + mine
+        + '<div class="acts">'
+        + '<button class="go" data-req="' + esc(r.id) + '">' + (r.my_offer_id ? "عدّل عرضك" : "ابعت عرض") + '</button>'
+        + '</div>'
+        + '<div class="hide" id="of_' + esc(r.id) + '" style="margin-top:10px">'
+        + '<div class="grid2"><div class="f"><label>السعر الكلي (جنيه)</label><input id="op_' + esc(r.id) + '" type="number" min="0" inputmode="numeric" value="' + (r.my_offer_price || "") + '"></div>'
+        + '<div class="f"><label>عدد الأيام</label><input id="od_' + esc(r.id) + '" type="number" min="1" inputmode="numeric" value="1"></div></div>'
+        + '<div class="f"><label>عنوان العرض</label><input id="ot_' + esc(r.id) + '" placeholder="مثال: تركيا ٧ أيام فنادق ٤ نجوم"></div>'
+        + '<div class="f"><label>التفاصيل</label><textarea id="ox_' + esc(r.id) + '" rows="3" placeholder="الفنادق، الوجبات، الانتقالات، اللي داخل واللي مش داخل"></textarea></div>'
+        + '<button class="btn wide" data-send="' + esc(r.id) + '" type="button">ابعت العرض للعميل</button>'
+        + '</div></div>';
+    }
+    list.innerHTML = html;
+    var bs = list.getElementsByTagName("button");
+    for (var j = 0; j < bs.length; j++) {
+      bs[j].onclick = function () {
+        var reqId = this.getAttribute("data-req");
+        if (reqId) {
+          var box = $("of_" + reqId);
+          if (box) box.className = box.className.replace(/\bhide\b/g, "").trim();
+          return;
+        }
+        var sendId = this.getAttribute("data-send");
+        if (!sendId) return;
+        var price = Number($("op_" + sendId).value || 0);
+        if (!(price > 0)) { msg("اكتب سعر العرض.", "err"); return; }
+        var self = this; self.disabled = true; clearMsg();
+        api("/rest/v1/rpc/solution_send_offer", {
+          method: "POST",
+          body: JSON.stringify({
+            p_request: sendId, p_price: price,
+            p_title: $("ot_" + sendId).value.trim() || null,
+            p_details: $("ox_" + sendId).value.trim() || null,
+            p_days: Number($("od_" + sendId).value || 0) || null
+          })
+        }).then(function () { return loadRequests(); })
+          .then(function () { msg("عرضك اتبعت للعميل.", "ok"); })
+          .catch(function (e) { msg(e.message || "مش قادر أبعت العرض.", "err"); self.disabled = false; });
+      };
+    }
+  }
+
+  function loadRequests() {
+    return api("/rest/v1/company_solution_requests?select=id,destination,date_from,date_to,adults,children,budget,notes,status,created_at,my_offer_id,my_offer_price,my_offer_status&order=created_at.desc&limit=50")
+      .then(function (rows) { REQS = rows || []; drawTabs(); if (TAB === "sq") drawRequests(); });
   }
 
   function drawBookings() {
@@ -450,7 +529,7 @@
         $("coMeta").textContent = meta.length ? meta.join(" · ") : "—";
         show("state", false); show("coPanel", true); show("stats", true); show("tabs", true);
         paintTabs();
-        return Promise.all([loadPrograms(), loadBookings()]);
+        return Promise.all([loadPrograms(), loadBookings(), loadRequests()]);
       })
       .catch(function (e) { msg(e.message || "حصلت مشكلة.", "err"); });
   }
