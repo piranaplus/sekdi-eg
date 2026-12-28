@@ -166,8 +166,23 @@ h1{font-size:23px;font-weight:900;margin:0 0 4px;line-height:1.4}
           throw new Error(/busy/i.test(t) ? "الوحدة محجوزة في التواريخ دي. جرّب تواريخ تانية." : "مش قادر أبعت الطلب دلوقتي.");
         }
         var d = r.data || {};
+        if (d.ok === false) {
+          if (d.reason === "not_available") {
+            var alts = d.alternatives || [];
+            var t2 = "التواريخ دي محجوزة في الوحدة. جرّب تواريخ تانية.";
+            if (alts && alts.length) t2 += " فيه " + ar(alts.length) + " بديل متاح.";
+            throw new Error(t2);
+          }
+          throw new Error("مش قادر أحجز بالتواريخ دي. راجع البيانات وجرّب تاني.");
+        }
         var code = d.code || d.booking_code || (d.booking && d.booking.code) || "";
         $("bkCode").textContent = code || "—";
+        var extra = [];
+        if (d.total) extra.push("الإجمالي: " + ar(d.total) + " جنيه");
+        if (d.host_name) extra.push("المالك: " + esc(d.host_name));
+        if (d.host_phone) extra.push("تليفون المالك: <span dir='ltr'>" + esc(d.host_phone) + "</span>");
+        if (d.bank_account) extra.push("التحويل على: " + esc(d.bank_name || "") + " · " + esc(d.bank_holder || "") + " · <span dir='ltr'>" + esc(d.bank_account) + "</span>");
+        $("bkNote").innerHTML = (extra.length ? extra.join("<br>") + "<br><br>" : "") + "كلّم المالك، حوّل المبلغ على حسابه، وارفع الإيصال من صفحة الحجز.";
         $("bookPanel").className = "panel hide";
         $("donePanel").className = "panel";
         msg("", "ok"); $("msg").className = "msg";

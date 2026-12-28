@@ -127,7 +127,8 @@
         + "<div class='m'>كود " + esc(b.code || "") + " · " + (b.months ? ar(b.months) + " شهر" : ar(b.nights || 0) + " ليلة") + " · من " + esc(b.check_in || "") + "</div>"
         + "<div class='m'>" + (b.status === "new" ? "الرقم بيتظهر بعد ما تقبل الحجز" : esc(b.guest_phone || "")) + " · الإجمالي " + ar(b.total || 0) + " جنيه</div>"
         + "<span class='badge " + (BK_CLS[b.status] || "wait") + "'>" + esc(BK_LABEL[b.status] || b.status) + "</span>"
-        + (b.status === "new" ? "<div class='acts'><button class='btn sm' data-ok='" + esc(b.id) + "'>اقبل الحجز</button><button class='btn sm ghost' data-no='" + esc(b.id) + "'>ارفض</button></div>" : "")
+        + (b.status === "new" ? "<div class='acts'><button class='btn sm' data-ok='" + esc(b.id) + "'>اقبل الحجز</button><button class='btn sm ghost' data-no='" + esc(b.id) + "'>ارفض</button></div>"
+           : b.status === "confirmed" ? "<div class='acts'><button class='btn sm ghost' data-no='" + esc(b.id) + "'>ارفض الحجز</button></div>" : "")
         + "</div>";
     }
     box.innerHTML = h;
