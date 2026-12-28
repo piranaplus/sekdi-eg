@@ -461,6 +461,9 @@
         var p;
         if (this.getAttribute("data-paid")) {
           p = patch("host_bookings", id, { commission_paid: true, paid_at: new Date().toISOString() });
+        } else if (t === "programs") {
+          var st = this.getAttribute("data-s");
+          p = patch(t, id, { status: st, review_status: (st === "active" ? "published" : "rejected") });
         } else {
           p = patch(t, id, { status: this.getAttribute("data-s") });
         }
