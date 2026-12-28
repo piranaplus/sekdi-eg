@@ -32,6 +32,19 @@
       <p style="margin:12px 0 0;font-size:15px"><b>السعر:</b> عند الطلب — الشركة بتبعتلك عرض سعر بعد ما تكلمك.</p>
     </div>
 
+    <h3 id="bookHead" style="margin:18px 0 8px;display:none">احجز دلوقتي</h3>
+    <p class="sub" id="bookNote" style="display:none">الحجز بيدخل للشركة على طول، وبتتابعه من حسابك.</p>
+    <form id="bkf" class="panel" style="max-width:100%;display:none">
+      <div id="bkmsg" class="err" style="display:none"></div>
+      <div class="f"><label for="bkAdults">عدد الأفراد</label><input id="bkAdults" type="number" min="1" value="2"></div>
+      <div class="f"><label for="bkChild">عدد الأطفال</label><input id="bkChild" type="number" min="0" value="0"></div>
+      <div class="f"><label for="bkDate">تاريخ السفر (اختياري)</label><input id="bkDate" type="date"></div>
+      <div class="f"><label for="bkPin">الرقم السري بتاعك (٤ أرقام)</label><input id="bkPin" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+      <div class="f"><label for="bkNotes">ملاحظات (اختياري)</label><textarea id="bkNotes" rows="2"></textarea></div>
+      <button class="btn wide" id="bkBtn" type="submit">احجز</button>
+      <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">مفيش دفع على المنصة. الشركة بتأكد الحجز وتبعتلك بيانات التحويل.</p>
+    </form>
+
     <h3 style="margin:0 0 8px">اطلب عرض سعر</h3>
     <p class="sub">سيب بياناتك، والشركة هتكلمك بالسعر النهائي. مفيش دفع على المنصة.</p>
     <form id="rfq" class="panel" style="max-width:100%">
@@ -114,6 +127,56 @@ document.addEventListener("DOMContentLoaded", function () {
       btn.disabled = false; btn.textContent = "ابعت الطلب";
     });
   });
+  /* ---------- الحجز للعميل المسجّل ---------- */
+  var SESS = null;
+  try { SESS = JSON.parse(localStorage.getItem("sekdi.sess.v1") || "null"); } catch (e) { SESS = null; }
+  if (SESS && SESS.user && SESS.user.id) {
+    document.getElementById("bookHead").style.display = "";
+    document.getElementById("bookNote").style.display = "";
+    document.getElementById("bkf").style.display = "";
+    var rfqForm = document.getElementById("rfq");
+    if (rfqForm) rfqForm.style.display = "none";
+    var prev = rfqForm && rfqForm.previousElementSibling;
+    if (prev && prev.tagName === "H3") prev.style.display = "none";
+    var prev2 = prev && prev.previousElementSibling;
+    if (prev2 && prev2.className === "sub") prev2.style.display = "none";
+
+    document.getElementById("bkf").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var bmsg = document.getElementById("bkmsg");
+      var adults = Number(document.getElementById("bkAdults").value) || 1;
+      var kids = Number(document.getElementById("bkChild").value) || 0;
+      var date = document.getElementById("bkDate").value || null;
+      var pin = (document.getElementById("bkPin").value || "").replace(/[^0-9]/g, "");
+      var notes = document.getElementById("bkNotes").value.trim();
+      if (pin.length !== 4) { S.show(bmsg, "err", "اكتب الرقم السري بتاعك (٤ أرقام)."); return; }
+      var btn = document.getElementById("bkBtn");
+      btn.disabled = true; btn.textContent = "بنحجز…";
+      S.api("/rest/v1/rpc/request_booking", {
+        method: "POST",
+        body: {
+          p_program: id, p_name: (SESS.user.name || "عميل"), p_phone: (SESS.user.phone || ""),
+          p_email: null, p_adults: adults, p_children: kids, p_date: date, p_notes: notes,
+          p_ref: null, p_pin: pin
+        }
+      }).then(function (b) {
+        var code = (b && b.code) || "";
+        return S.api("/rest/v1/rpc/booking_set_track_pin", { method: "POST", body: { p_code: code, p_pin: pin } })
+          .catch(function () { return null; })
+          .then(function () {
+            S.show(bmsg, "ok", "تم الحجز — كودك " + code + ". الشركة هتأكد الحجز وتبعتلك بيانات التحويل.");
+            var a = document.createElement("p");
+            a.innerHTML = '<a class="btn wide" href="trip.html?code=' + encodeURIComponent(code) + '">افتح حساب الرحلة</a>';
+            document.getElementById("bkf").appendChild(a);
+            btn.textContent = "تم الحجز";
+          });
+      }).catch(function (e) {
+        var m = (e && e.message) || "";
+        S.show(bmsg, "err", /pin/i.test(m) ? "الرقم السري مش صح. جرّب تاني." : ("مش قادرين نسجل الحجز: " + m));
+        btn.disabled = false; btn.textContent = "احجز";
+      });
+    });
+  }
 });
 </script>
 </body>
