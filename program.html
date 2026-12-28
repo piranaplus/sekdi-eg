@@ -27,8 +27,8 @@
     <p class="sub" id="meta"></p>
 
     <div class="panel" style="max-width:100%;margin-bottom:16px">
-      <p id="details" style="margin:0;color:#12333A">بيتحمّل…</p>
-      <p id="dates" style="margin:10px 0 0;color:#5C6B70;font-size:14px"></p>
+      <p id="details" style="margin:0;color:var(--ink2)">بيتحمّل…</p>
+      <p id="dates" style="margin:10px 0 0;color:var(--muted);font-size:14px"></p>
       <p style="margin:12px 0 0;font-size:15px"><b>السعر:</b> عند الطلب — الشركة بتبعتلك عرض سعر بعد ما تكلمك.</p>
     </div>
 
@@ -41,7 +41,7 @@
       <div class="f"><label for="adults">عدد الأفراد</label><input id="adults" name="adults" type="number" min="1" value="2"></div>
       <div class="f"><label for="notes">ملاحظات (اختياري)</label><textarea id="notes" name="notes" rows="2"></textarea></div>
       <button class="btn wide" type="submit">ابعت الطلب</button>
-      <p style="font-size:12.5px;color:#5C6B70;margin:10px 0 0">لما تبعت، الشركة بتشوف طلبك وترد عليك. بياناتك مش بتظهر لأي حد تاني.</p>
+      <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">لما تبعت، الشركة بتشوف طلبك وترد عليك. بياناتك مش بتظهر لأي حد تاني.</p>
     </form>
   </div>
 </section>
@@ -80,9 +80,10 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
       titleEl.textContent = p.title || "برنامج";
-      metaEl.textContent = [p.city, p.country, p.days ? S.ar(p.days) + " يوم" : ""].filter(Boolean).join(" · ");
+      var ctry = (p.country && p.country !== "EG") ? p.country : "";
+      metaEl.textContent = [p.city, ctry, p.days ? S.ar(p.days) + " يوم" : ""].filter(Boolean).join(" · ");
       detEl.textContent = p.details || "التفاصيل عند الشركة.";
-      if (p.dates && p.dates.length) datesEl.textContent = "مواعيد متاحة: " + p.dates.join(" · ");
+      if (p.dates && p.dates.length) datesEl.textContent = "مواعيد متاحة: " + p.dates.map(function (d) { return S.ar(d); }).join(" · ");
       document.title = (p.title || "برنامج") + " — سيكدي";
     }).catch(function (e) {
       detEl.textContent = "مش قادرين نحمّل البرنامج دلوقتي: " + (e && e.message ? e.message : "");
