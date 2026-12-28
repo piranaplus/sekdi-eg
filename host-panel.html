@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة المالك — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.hp{max-width:820px;margin:0 auto;padding:18px 16px 44px}
+.h1{font-size:25px;font-weight:900;margin:8px 0 6px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.panel h2{font-size:17px;margin:0 0 10px}
+.row{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}
+.row b{font-size:15.5px}
+.row .m{color:var(--muted);font-size:13px;margin-top:3px}
+.badge{border-radius:99px;padding:4px 10px;font-size:12px;font-weight:800;display:inline-block;margin-top:6px}
+.badge.ok{background:#E8F4F2;color:#0B5A53}
+.badge.wait{background:#FFF6E5;color:#6B4E12}
+.badge.bad{background:#FDECEA;color:#8C1A12}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn.sm{padding:9px 14px;font-size:13.5px}
+.msg{display:none;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px;font-weight:700}
+.msg.ok{display:block;background:#E8F4F2;color:#0B5A53;border:1px solid #BFE0DA}
+.msg.err{display:block;background:#FDECEA;color:#8C1A12;border:1px solid #F3C9C4}
+.warn{background:#FFF6E5;border:1px solid #F0DDB4;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#6B4E12}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></div>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="stays.html">الإيجارات</a><a id="out" href="#">خروج</a></nav>
+</div></header>
+
+<main class="hp">
+  <h1 class="h1">لوحة المالك</h1>
+  <p class="sub">وحداتك وطلبات الحجز اللي جاية عليها.</p>
+
+  <div id="msg" class="msg"></div>
+
+  <div id="needLogin" class="panel hide">
+    <h2>سجّل دخول الأول</h2>
+    <p class="sub" style="margin:0 0 12px">لوحة المالك بتفتح بحسابك انت.</p>
+    <a class="btn" href="login.html">دخول</a>
+  </div>
+
+  <div id="app" class="hide">
+    <section class="panel">
+      <h2>وحداتك</h2>
+      <div id="listings"></div>
+    </section>
+    <section class="panel">
+      <h2>طلبات الحجز</h2>
+      <div id="bookings"></div>
+    </section>
+  </div>
+
+  <noscript><div class="panel"><p class="warn">الصفحة محتاجة جافاسكريبت.</p></div></noscript>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var U = "https://sunwvwvazcouzorfzalq.supabase.co";
+  var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
+  var SK = "sekdi.sess.v1";
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  function $(id) { return document.getElementById(id); }
+  function ar(n) { var t = String(n), o = "", i, c; for (i = 0; i < t.length; i++) { c = t.charAt(i); o += (c >= "0" && c <= "9") ? AR.charAt(parseInt(c, 10)) : c; } return o; }
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function msg(t, kind) { var m = $("msg"); m.className = "msg " + (kind || "err"); m.textContent = t; }
+  function sess() { try { return JSON.parse(localStorage.getItem(SK) || "null"); } catch (e) { return null; } }
+  var CO_LABEL = { live: "منشورة", pending: "مستنية المراجعة", paused: "موقوفة", rejected: "مرفوضة" };
+  var CO_CLS = { live: "ok", pending: "wait", paused: "wait", rejected: "bad" };
+  var BK_LABEL = { new: "جديد — مستني قرارك", accepted: "مقبول", confirmed: "مؤكد", declined: "مرفوض", done: "خلص", cancelled: "ملغي" };
+  var BK_CLS = { new: "wait", accepted: "ok", confirmed: "ok", declined: "bad", done: "ok", cancelled: "bad" };
+
+  function api(path, opts) {
+    opts = opts || {};
+    var s = sess();
+    var headers = { apikey: K, "Content-Type": "application/json" };
+    headers.Authorization = "Bearer " + (s && s.access_token ? s.access_token : K);
+    if (opts.prefer) headers.Prefer = opts.prefer;
+    var ctl = null, timer = null;
+    try { ctl = new AbortController(); timer = setTimeout(function () { ctl.abort(); }, 10000); } catch (e) {}
+    return fetch(U + path, { method: opts.method || "GET", headers: headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (timer) clearTimeout(timer); return r.text().then(function (t) { var d = null; try { d = t ? JSON.parse(t) : null; } catch (e) {} if (!r.ok) throw new Error((d && (d.message || d.error)) || ("HTTP " + r.status)); return d; }); },
+        function () { if (timer) clearTimeout(timer); throw new Error("الشبكة مش بتوصل للسيرفر."); });
+  }
+
+  var LIST = [];
+  function renderListings(rows) {
+    LIST = rows || [];
+    var box = $("listings");
+    if (!LIST.length) { box.innerHTML = "<p class='sub' style='margin:0'>مفيش وحدات على الحساب ده. <a href='host.html'>سجّل وحدة</a></p>"; return; }
+    var h = "";
+    for (var i = 0; i < LIST.length; i++) {
+      var l = LIST[i];
+      h += "<div class='row'><b>" + esc(l.title || "وحدة") + "</b>"
+        + "<div class='m'>" + esc(l.governorate || "") + (l.area ? " · " + esc(l.area) : "") + " · " + (l.rent_mode === "month" ? ar(l.price_month || 0) + " جنيه/شهر" : ar(l.price_per_night || 0) + " جنيه/ليلة") + "</div>"
+        + "<span class='badge " + (CO_CLS[l.status] || "wait") + "'>" + esc(CO_LABEL[l.status] || l.status) + "</span>"
+        + "<div class='acts'>"
+        + "<a class='btn sm ghost' href='stay.html?id=" + encodeURIComponent(l.id) + "'>صفحة الوحدة</a>"
+        + (l.status === "live" ? "<button class='btn sm ghost' data-pause='" + esc(l.id) + "'>وقّف الوحدة</button>" : "")
+        + "</div></div>";
+    }
+    box.innerHTML = h;
+    var btns = box.querySelectorAll("[data-pause]");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].onclick = function () {
+        var id = this.getAttribute("data-pause");
+        api("/rest/v1/host_listings?id=eq." + encodeURIComponent(id), { method: "PATCH", auth: true, prefer: "return=minimal", body: { status: "paused" } })
+          .then(function () { msg("الوحدة اتوقفت ومش هتظهر للعملاء.", "ok"); load(); })
+          .catch(function (e) { msg(e.message, "err"); });
+      };
+    }
+  }
+
+  function renderBookings(rows) {
+    var box = $("bookings");
+    if (!rows || !rows.length) { box.innerHTML = "<p class='sub' style='margin:0'>مفيش طلبات حجز لسه.</p>"; return; }
+    var h = "";
+    for (var i = 0; i < rows.length; i++) {
+      var b = rows[i];
+      h += "<div class='row'><b>" + esc(b.guest_name || "عميل") + "</b>"
+        + "<div class='m'>كود " + esc(b.code || "") + " · " + (b.months ? ar(b.months) + " شهر" : ar(b.nights || 0) + " ليلة") + " · من " + esc(b.check_in || "") + "</div>"
+        + "<div class='m'>" + (b.status === "new" ? "الرقم بيتظهر بعد ما تقبل الحجز" : esc(b.guest_phone || "")) + " · الإجمالي " + ar(b.total || 0) + " جنيه</div>"
+        + "<span class='badge " + (BK_CLS[b.status] || "wait") + "'>" + esc(BK_LABEL[b.status] || b.status) + "</span>"
+        + (b.status === "new" ? "<div class='acts'><button class='btn sm' data-ok='" + esc(b.id) + "'>اقبل الحجز</button><button class='btn sm ghost' data-no='" + esc(b.id) + "'>ارفض</button></div>" : "")
+        + "</div>";
+    }
+    box.innerHTML = h;
+    var oks = box.querySelectorAll("[data-ok]"), nos = box.querySelectorAll("[data-no]");
+    for (var k = 0; k < oks.length; k++) {
+      oks[k].onclick = function () { setStatus(this.getAttribute("data-ok"), "accepted"); };
+    }
+    for (var m = 0; m < nos.length; m++) {
+      nos[m].onclick = function () {
+        var id = this.getAttribute("data-no");
+        api("/rest/v1/rpc/host_decline_booking", { method: "POST", auth: true, body: { p_booking: id, p_reason: "غير متاح" } })
+          .then(function () { msg("الحجز اترفض.", "ok"); load(); })
+          .catch(function (e) { msg(e.message, "err"); });
+      };
+    }
+  }
+
+  function setStatus(id, status) {
+    api("/rest/v1/host_bookings?id=eq." + encodeURIComponent(id), { method: "PATCH", auth: true, prefer: "return=minimal", body: { status: status } })
+      .then(function () { msg(status === "accepted" ? "قبلت الحجز. رقم العميل بقى ظاهر لك." : "اتحدّث.", "ok"); load(); })
+      .catch(function (e) { msg(e.message, "err"); });
+  }
+
+  function load() {
+    var s = sess();
+    if (!s || !s.user) { $("needLogin").className = "panel"; $("app").className = "hide"; return; }
+    $("needLogin").className = "panel hide"; $("app").className = "";
+    api("/rest/v1/host_listings?owner=eq." + encodeURIComponent(s.user.id) + "&select=id,title,status,governorate,area,price_per_night,rent_mode,price_month&order=created_at.desc")
+      .then(function (rows) { renderListings(rows || []); })
+      .catch(function (e) { msg(e.message, "err"); });
+    api("/rest/v1/host_bookings?select=id,code,listing_id,guest_name,guest_phone,nights,months,check_in,total,status&order=created_at.desc&limit=50")
+      .then(function (rows) { renderBookings(rows || []); })
+      .catch(function () {});
+  }
+
+  $("out").onclick = function () { try { localStorage.removeItem(SK); } catch (e) {} location.href = "login.html"; return false; };
+  try { load(); } catch (e) {}
+})();
+</script>
+</body>
+</html>

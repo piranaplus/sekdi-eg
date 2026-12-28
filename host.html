@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سجّل وحدتك — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.ho{max-width:760px;margin:0 auto;padding:18px 16px 44px}
+.h1{font-size:26px;font-weight:900;margin:8px 0 6px;line-height:1.35}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.panel h2{font-size:17px;margin:0 0 12px}
+.f{margin:0 0 12px}
+.f label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:700}
+.f input,.f select,.f textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+.f textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.two{grid-template-columns:1fr}}
+.msg{display:none;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px;font-weight:700}
+.msg.ok{display:block;background:#E8F4F2;color:#0B5A53;border:1px solid #BFE0DA}
+.msg.err{display:block;background:#FDECEA;color:#8C1A12;border:1px solid #F3C9C4}
+.warn{background:#FFF6E5;border:1px solid #F0DDB4;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#6B4E12}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></div>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="stays.html">الإيجارات</a><a href="login.html" class="hide">دخول</a></nav>
+</div></header>
+
+<main class="ho">
+  <h1 class="h1">سجّل وحدتك — شقة أو غرفة أو شاليه</h1>
+  <p class="sub">بتسجل بياناتك وصور الوحدة، وأحنا نراجعها وننشرها. السعر انت اللي بتحدده، والدفع بيوصلك انت بعد تأكيد الحجز.</p>
+
+  <div id="msg" class="msg"></div>
+
+  <form id="hoForm" onsubmit="return false">
+    <section class="panel">
+      <h2>الوحدة</h2>
+      <div class="f"><label>اسم الوحدة</label><input id="title" type="text" placeholder="مثال: شقة على النيل في المعادي"></div>
+      <div class="two">
+        <div class="f"><label>النوع</label><select id="kind"><option value="apartment">شقة</option><option value="room">غرفة</option><option value="chalet">شاليه</option><option value="studio">استوديو</option><option value="villa">فيلا</option></select></div>
+        <div class="f"><label>المحافظة</label><input id="governorate" type="text" placeholder="القاهرة"></div>
+      </div>
+      <div class="two">
+        <div class="f"><label>المنطقة</label><input id="area" type="text" placeholder="المعادي"></div>
+        <div class="f"><label>أقصى عدد أفراد</label><input id="max_guests" type="number" inputmode="numeric" min="1" value="2"></div>
+      </div>
+      <div class="f"><label>العنوان (بيظهر للمالك والإدارة بس)</label><input id="address" type="text"></div>
+      <div class="f"><label>تفاصيل الوحدة</label><textarea id="details" placeholder="عدد الأوض، التكييف، الواي فاي، قريب من إيه…"></textarea></div>
+    </section>
+
+    <section class="panel">
+      <h2>السعر</h2>
+      <div class="two">
+        <div class="f"><label>طريقة التأجير</label><select id="rent_mode"><option value="day">بالليلة</option><option value="month">بالشهر</option></select></div>
+        <div class="f"><label>السعر للّيلة (جنيه)</label><input id="price_per_night" type="number" inputmode="numeric" min="0" value="0"></div>
+      </div>
+      <div class="two" id="monthRow" style="display:none">
+        <div class="f"><label>السعر للشهر (جنيه)</label><input id="price_month" type="number" inputmode="numeric" min="0" value="0"></div>
+        <div class="f"><label>أقل مدة (شهور)</label><input id="min_months" type="number" inputmode="numeric" min="1" value="1"></div>
+      </div>
+      <p class="warn">مفيش نسبة بتتخصم منك على السعر. سعرك هو اللي بيظهر للعميل.</p>
+    </section>
+
+    <section class="panel">
+      <h2>الصور</h2>
+      <div class="f"><label>حتى ٤ صور للوحدة</label><input id="photos" type="file" accept="image/*" multiple></div>
+      <p class="sub" style="margin:0">صور واضحة للوحدة من جوه. الصور بتظهر في صفحة الوحدة.</p>
+    </section>
+
+    <section class="panel">
+      <h2>بياناتك</h2>
+      <div class="f"><label>الاسم</label><input id="host_name" type="text" autocomplete="name"></div>
+      <div class="two">
+        <div class="f"><label>الموبايل</label><input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+        <div class="f"><label>كلمة سر للحساب</label><input id="password" type="password" autocomplete="new-password" minlength="6"></div>
+      </div>
+      <div class="two">
+        <div class="f"><label>اسم صاحب الحساب البنكي</label><input id="bank_holder" type="text"></div>
+        <div class="f"><label>رقم الحساب / IBAN</label><input id="bank_account" type="text" inputmode="numeric"></div>
+      </div>
+      <div class="f"><label>البنك</label><input id="bank_name" type="text"></div>
+      <p class="sub" style="margin:0">البيانات البنكية بتتشال من الشاشة قبل الإرسال، ومحدش بيشوفها غير الإدارة.</p>
+    </section>
+
+    <button class="btn wide" id="send" type="submit">ابعت الوحدة للمراجعة</button>
+  </form>
+
+  <noscript><div class="panel"><p class="warn">الفورم محتاج جافاسكريبت عشان يرفع الصور ويبعت البيانات.</p></div></noscript>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var U = "https://sunwvwvazcouzorfzalq.supabase.co";
+  var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
+  var SK = "sekdi.sess.v1";
+  function $(id) { return document.getElementById(id); }
+  function msg(t, kind) { var m = $("msg"); m.className = "msg " + (kind || "err"); m.textContent = t; }
+  function sess() { try { return JSON.parse(localStorage.getItem(SK) || "null"); } catch (e) { return null; } }
+  function setSess(s) { try { if (s) localStorage.setItem(SK, JSON.stringify(s)); } catch (e) {} }
+  function phoneEmail(p) { return String(p || "").replace(/[^0-9]/g, "") + "@phone.sekdi.local"; }
+
+  function api(path, opts) {
+    opts = opts || {};
+    var s = sess();
+    var headers = { apikey: K, "Content-Type": "application/json" };
+    headers.Authorization = "Bearer " + (opts.auth && s && s.access_token ? s.access_token : K);
+    if (opts.prefer) headers.Prefer = opts.prefer;
+    var ctl = null, timer = null;
+    try { ctl = new AbortController(); timer = setTimeout(function () { ctl.abort(); }, 8000); } catch (e) {}
+    return fetch(U + path, { method: opts.method || "GET", headers: headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) {
+        if (timer) clearTimeout(timer);
+        return r.text().then(function (t) {
+          var d = null; try { d = t ? JSON.parse(t) : null; } catch (e) {}
+          if (!r.ok) { var err = new Error((d && (d.msg || d.message || d.error_description || d.error)) || ("HTTP " + r.status)); throw err; }
+          return d;
+        });
+      }, function () { if (timer) clearTimeout(timer); throw new Error("الشبكة مش بتوصل للسيرفر — جرّب تاني."); });
+  }
+
+  function up(path, file) {
+    var s = sess();
+    var headers = { apikey: K, Authorization: "Bearer " + (s && s.access_token ? s.access_token : K), "Content-Type": (file && file.type) || "application/octet-stream", "x-upsert": "true" };
+    var ctl = null, timer = null;
+    try { ctl = new AbortController(); timer = setTimeout(function () { ctl.abort(); }, 25000); } catch (e) {}
+    return fetch(U + "/storage/v1/object/host-photos/" + path, { method: "POST", headers: headers, body: file, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (timer) clearTimeout(timer); if (!r.ok) throw new Error("رفع الصورة فشل (" + r.status + ")"); return U + "/storage/v1/object/public/host-photos/" + path; },
+        function () { if (timer) clearTimeout(timer); throw new Error("النت قطع أثناء رفع الصورة."); });
+  }
+
+  $("rent_mode").onchange = function () {
+    $("monthRow").style.display = this.value === "month" ? "grid" : "none";
+  };
+
+  $("hoForm").onsubmit = function () {
+    var v = function (id) { return ($(id).value || "").replace(/^\s+|\s+$/g, ""); };
+    var title = v("title"), gov = v("governorate"), area = v("area"), hostName = v("host_name"),
+        phone = v("phone").replace(/[^0-9]/g, ""), pass = $("password").value,
+        mode = $("rent_mode").value, ppn = parseInt($("price_per_night").value || "0", 10),
+        ppm = parseInt($("price_month").value || "0", 10);
+    if (title.length < 4) { msg("اكتب اسم واضح للوحدة.", "err"); return false; }
+    if (!gov) { msg("اكتب المحافظة.", "err"); return false; }
+    if (hostName.length < 3) { msg("اكتب اسمك.", "err"); return false; }
+    if (phone.length < 10) { msg("اكتب رقم موبايل صحيح.", "err"); return false; }
+    if (pass.length < 6) { msg("كلمة السر ٦ حروف على الأقل.", "err"); return false; }
+    if (mode === "day" && ppn <= 0) { msg("اكتب سعر الليلة.", "err"); return false; }
+    if (mode === "month" && ppm <= 0) { msg("اكتب سعر الشهر.", "err"); return false; }
+
+    var btn = $("send"); btn.disabled = true; btn.textContent = "بنرفع ونبعت…";
+    var uid = null;
+
+    function ensureAuth() {
+      var s = sess();
+      if (s && s.access_token && s.user && s.user.id) { uid = s.user.id; return Promise.resolve(); }
+      return api("/auth/v1/signup", { method: "POST", body: { email: phoneEmail(phone), password: pass, data: { name: hostName, phone: phone } } })
+        .then(function (d) {
+          if (d && d.access_token) { setSess(d); uid = d.user.id; return; }
+          return api("/auth/v1/token?grant_type=password", { method: "POST", body: { email: phoneEmail(phone), password: pass } })
+            .then(function (t2) { setSess(t2); uid = t2.user.id; });
+        });
+    }
+
+    var files = $("photos").files || [];
+    var jobs = [];
+    ensureAuth().then(function () {
+      for (var i = 0; i < files.length && i < 4; i++) {
+        (function (f, idx) {
+          var ext = (f.name.split(".").pop() || "jpg").toLowerCase();
+          jobs.push(up(uid + "/" + Date.now() + "-" + idx + "." + ext, f));
+        })(files[i], i);
+      }
+      return Promise.all(jobs);
+    }).then(function (urls) {
+      var row = {
+        owner: uid, host_name: hostName, phone: phone, kind: $("kind").value,
+        governorate: gov, area: area || null, address: v("address") || null,
+        title: title, details: v("details") || null,
+        price_per_night: mode === "day" ? ppn : 0,
+        max_guests: parseInt($("max_guests").value || "1", 10),
+        photos: urls || [], status: "pending", rent_mode: mode,
+        price_month: mode === "month" ? ppm : null,
+        min_months: mode === "month" ? parseInt($("min_months").value || "1", 10) : 1,
+        bank_name: v("bank_name") || null, bank_account: v("bank_account") || null, bank_holder: v("bank_holder") || null
+      };
+      return api("/rest/v1/host_listings", { method: "POST", auth: true, prefer: "return=representation", body: row });
+    }).then(function () {
+      msg("وصلتنا وحدتك. بنراجع الصور والبيانات، وأول ما تنشر هتظهر في قسم الإيجارات.", "ok");
+      $("hoForm").reset();
+      $("monthRow").style.display = "none";
+    }).catch(function (e) {
+      var t = e && e.message || "";
+      if (/already|exists|registered/i.test(t)) t = "الرقم ده معمول بيه حساب قبل كده — سجّل دخول من صفحة الدخول وابعت الوحدة من حسابك.";
+      msg(t || "حصلت مشكلة.", "err");
+    }).then(function () { btn.disabled = false; btn.textContent = "ابعت الوحدة للمراجعة"; });
+    return false;
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إيجارات — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.st{max-width:900px;margin:0 auto;padding:18px 16px 40px}
+.h1{font-size:26px;font-weight:900;margin:8px 0 6px;line-height:1.35}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.filters select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14.5px;background:#fff;color:var(--ink)}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card img{width:100%;height:150px;object-fit:cover;display:block;background:var(--cream)}
+.card .b{padding:12px 13px 14px}
+.card h3{margin:0 0 3px;font-size:16px;font-weight:900}
+.card .m{color:var(--muted);font-size:13px}
+.card .p{margin-top:8px;font-weight:900;color:var(--teal);font-size:15px}
+.empty{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+.empty b{display:block;font-size:16px;margin-bottom:4px}
+.empty .m{color:var(--muted);font-size:13.5px}
+.msg{display:none;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px;font-weight:700}
+.msg.err{display:block;background:#FDECEA;color:#8C1A12;border:1px solid #F3C9C4}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></div>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="programs.html" class="hide">البرامج</a><a href="login.html">دخول</a></nav>
+</div></header>
+
+<main class="st">
+  <h1 class="h1">إيجارات من الملاك — شقق وغرف وشاليهات</h1>
+  <p class="sub">وحدات من ملاك مباشرة، والسعر والنومة واضحين قبل ما تسأل. الحجز بيمر على سيكدي، والدفع للمالك بعد التأكيد.</p>
+
+  <div id="msg" class="msg"></div>
+
+  <div class="filters">
+    <select id="fKind"><option value="">كل الأنواع</option><option value="apartment">شقة</option><option value="room">غرفة</option><option value="chalet">شاليه</option></select>
+    <select id="fGov"><option value="">كل المحافظات</option></select>
+  </div>
+
+  <div id="list" class="cards"></div>
+  <div id="empty" class="empty hide">
+    <b>مفيش وحدات منشورة دلوقتي</b>
+    <div class="m">الوحدات بتظهر هنا بعد ما المالك يرفعها وبياناتها تتراجع. لو عندك وحدة، سجّلها وأحنا نراجعها وننشرها.</div>
+    <a class="btn" style="margin-top:12px" href="host.html">سجّل وحدتك</a>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var U = "https://sunwvwvazcouzorfzalq.supabase.co";
+  var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  function $(id) { return document.getElementById(id); }
+  function ar(n) { var t = String(n), o = "", i, c; for (i = 0; i < t.length; i++) { c = t.charAt(i); o += (c >= "0" && c <= "9") ? AR.charAt(parseInt(c, 10)) : c; } return o; }
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  var KIND = { apartment: "شقة", room: "غرفة", chalet: "شاليه", studio: "استوديو", villa: "فيلا" };
+  var ALL = [];
+
+  function api(path) {
+    var ctl = null, timer = null;
+    try { ctl = new AbortController(); timer = setTimeout(function () { ctl.abort(); }, 8000); } catch (e) {}
+    return fetch(U + path, { headers: { apikey: K, Authorization: "Bearer " + K }, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (timer) clearTimeout(timer); return r.json(); });
+  }
+
+  function render() {
+    var kind = $("fKind").value, gov = $("fGov").value;
+    var rows = ALL.filter(function (x) {
+      return (!kind || x.kind === kind) && (!gov || x.governorate === gov);
+    });
+    var box = $("list");
+    if (!rows.length) { box.innerHTML = ""; $("empty").className = "empty"; return; }
+    $("empty").className = "empty hide";
+    var html = "";
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      var photo = "";
+      try {
+        var ph = r.photos;
+        if (typeof ph === "string") { try { ph = JSON.parse(ph); } catch (e) {} }
+        if (ph && ph.length) photo = ph[0];
+      } catch (e) {}
+      var price = r.rent_mode === "month" && r.price_month ? ar(r.price_month) + " جنيه / شهر" : ar(r.price_per_night || 0) + " جنيه / ليلة";
+      html += '<a class="card" href="stay.html?id=' + encodeURIComponent(r.id) + '">'
+        + (photo ? '<img src="' + esc(photo) + '" alt="">' : '<img alt="">')
+        + '<div class="b"><h3>' + esc(r.title || "وحدة") + '</h3>'
+        + '<div class="m">' + esc(KIND[r.kind] || r.kind || "") + (r.area ? " · " + esc(r.area) : "") + (r.governorate ? " · " + esc(r.governorate) : "") + '</div>'
+        + '<div class="m">' + (r.max_guests ? "بتاخد " + ar(r.max_guests) + " أفراد" : "") + '</div>'
+        + '<div class="p">' + price + '</div></div></a>';
+    }
+    box.innerHTML = html;
+  }
+
+  function fillGovs() {
+    var seen = {}, out = [];
+    for (var i = 0; i < ALL.length; i++) {
+      var g = ALL[i].governorate;
+      if (g && !seen[g]) { seen[g] = 1; out.push(g); }
+    }
+    var sel = $("fGov");
+    for (var j = 0; j < out.length; j++) {
+      var o = document.createElement("option");
+      o.value = out[j]; o.textContent = out[j];
+      sel.appendChild(o);
+    }
+  }
+
+  function boot() {
+    api("/rest/v1/host_listings?status=eq.live&select=id,title,kind,governorate,area,price_per_night,max_guests,photos,rent_mode,price_month&order=created_at.desc")
+      .then(function (rows) {
+        ALL = (rows && rows.length) ? rows : [];
+        fillGovs();
+        render();
+      })
+      .catch(function () {
+        $("msg").className = "msg err";
+        $("msg").textContent = "مش قادر أجيب الوحدات دلوقتي. جرّب تحديث الصفحة.";
+        $("empty").className = "empty";
+      });
+  }
+
+  $("fKind").onchange = render;
+  $("fGov").onchange = render;
+  try { boot(); } catch (e) {}
+})();
+</script>
+</body>
+</html>
