@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حسابي — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.ac{max-width:820px;margin:0 auto;padding:18px 16px 44px}
+.h1{font-size:26px;font-weight:900;margin:8px 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.panel h2{font-size:17px;margin:0 0 10px}
+.badge{border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:800;display:inline-block}
+.badge.ok{background:rgba(95,208,188,.12);color:#5FD0BC;border:1px solid rgba(95,208,188,.35)}
+.badge.wait{background:rgba(201,162,39,.12);color:#E4C25B;border:1px solid rgba(201,162,39,.35)}
+.badge.bad{background:rgba(255,138,122,.12);color:#FF9A8C;border:1px solid rgba(255,138,122,.35)}
+.msg{display:none;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px;font-weight:700}
+.msg.ok{display:block;background:rgba(95,208,188,.12);color:#5FD0BC;border:1px solid rgba(95,208,188,.35)}
+.msg.err{display:block;background:rgba(255,138,122,.12);color:#FF9A8C;border:1px solid rgba(255,138,122,.35)}
+.hide{display:none}
+.warn{background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.35);border-radius:10px;padding:10px 12px;font-size:13.5px;color:#E4C25B}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:22px;font-weight:900;color:var(--sand2)}
+.stat span{font-size:12.5px;color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:99px;padding:9px 14px;font-size:13.5px;font-weight:800;font-family:inherit}
+.tab.on{background:var(--teal);color:#0A1218;border-color:var(--teal)}
+.item{border:1px solid var(--line);border-radius:14px;padding:13px;margin:0 0 10px;background:var(--card)}
+.item .t{font-size:16px;font-weight:900}
+.item .m{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.8}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts button,.acts a{border-radius:10px;padding:9px 13px;font-size:13px;font-weight:800;font-family:inherit;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;text-decoration:none}
+.acts .go{background:var(--sand);border-color:var(--sand);color:#0A1218}
+.empty{color:var(--muted);font-size:13.5px;padding:8px 0}
+.code{direction:ltr;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;letter-spacing:2px;font-weight:800;background:#050B0F;color:var(--sand2);border-radius:10px;padding:10px;margin:8px 0 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></div>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="programs.html">البرامج</a><a id="out" href="#">خروج</a></nav>
+</div></header>
+
+<main class="ac">
+  <h1 class="h1">حسابي</h1>
+  <p class="sub" id="who">حجوزاتك، طلبات عروض السعر، وحجوزات الإيجار — كلها في مكان واحد.</p>
+
+  <div id="msg" class="msg"></div>
+
+  <section id="state" class="panel">
+    <h2>لحظة…</h2>
+    <p class="sub" style="margin:0" id="stateLine">بنجيب بياناتك.</p>
+  </section>
+
+  <div class="stats hide" id="stats"></div>
+  <div class="tabs hide" id="tabs"></div>
+
+  <section id="tabBk" class="panel hide">
+    <h2>حجوزاتي</h2>
+    <p class="sub" id="bkSub" style="margin:0 0 12px">—</p>
+    <div id="bkList"></div>
+  </section>
+
+  <section id="tabQt" class="panel hide">
+    <h2>طلبات عروض السعر</h2>
+    <p class="sub" id="qtSub" style="margin:0 0 12px">—</p>
+    <div id="qtList"></div>
+  </section>
+
+  <section id="tabHb" class="panel hide">
+    <h2>حجوزات الإيجار</h2>
+    <p class="sub" id="hbSub" style="margin:0 0 12px">—</p>
+    <div id="hbList"></div>
+  </section>
+
+  <section id="noAuth" class="panel hide">
+    <h2>محتاج تسجّل دخول</h2>
+    <p class="sub" style="margin:0 0 12px">سجّل دخول برقمك عشان تشوف حجوزاتك وطلباتك.</p>
+    <a class="btn" href="login.html">دخول</a>
+  </section>
+
+  <noscript>
+    <div class="panel"><p class="warn">الصفحة دي محتاجة جافاسكريبت عشان تقرا حجوزاتك من السيرفر.</p></div>
+  </noscript>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var U = "https://sunwvwvazcouzorfzalq.supabase.co";
+  var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
+  var SKEY = "sekdi.sess.v1";
+  var TAB = "bk";
+  var BK = [], QT = [], HB = [], PHONE = "";
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+  function arNum(n) {
+    var d = "٠١٢٣٤٥٦٧٨٩", out = "", t = String(n == null ? "" : n);
+    for (var i = 0; i < t.length; i++) { var c = parseInt(t.charAt(i), 10); out += (isNaN(c) ? t.charAt(i) : d.charAt(c)); }
+    return out;
+  }
+  function money(n) {
+    var v = Number(n || 0);
+    return arNum((Math.round(v * 100) / 100).toFixed(2).replace(/\.00$/, "")) + " جنيه";
+  }
+  function day(s) { return s ? arNum(String(s).slice(0, 10)) : "—"; }
+  function msg(t, kind) { var m = $("msg"); m.className = "msg " + (kind || "err"); m.textContent = t; }
+  function show(id, on) {
+    var e = $(id); if (!e) return;
+    var c = e.className.replace(/\bhide\b/g, "").replace(/\s+/g, " ").replace(/^ | $/g, "");
+    e.className = on ? c : (c + " hide").replace(/\s+/g, " ");
+  }
+  function sess() { try { return JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { return null; } }
+
+  function api(path, opts) {
+    opts = opts || {};
+    var s = sess();
+    var headers = { apikey: K, "Content-Type": "application/json" };
+    headers.Authorization = "Bearer " + (s && s.access_token ? s.access_token : K);
+    var ctl = null, timer = null;
+    try { ctl = new AbortController(); timer = setTimeout(function () { ctl.abort(); }, 10000); } catch (e) {}
+    return fetch(U + path, { method: opts.method || "GET", headers: headers, body: opts.body, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) {
+        if (timer) clearTimeout(timer);
+        return r.text().then(function (t) {
+          var d = null;
+          try { d = t ? JSON.parse(t) : null; } catch (e) { d = null; }
+          if (!r.ok) throw new Error("مش قادر أجيب بياناتك دلوقتي. جرّب تحديث الصفحة.");
+          return d;
+        });
+      }, function () { if (timer) clearTimeout(timer); throw new Error("الشبكة مش بتوصل — جرّب تاني."); });
+  }
+
+  var BK_LABEL = { new: "طلب جديد", confirmed: "مؤكد", awaiting_payment: "مستني التحويل", paid: "مدفوع", payment_unconfirmed: "التحويل تحت المراجعة", done: "خلصت", cancelled: "ملغي" };
+  var BK_CLS = { new: "wait", confirmed: "ok", awaiting_payment: "wait", paid: "ok", payment_unconfirmed: "wait", done: "ok", cancelled: "bad" };
+  var QT_LABEL = { new: "جديد", sent: "اتبعت للشركة", replied: "الشركة ردت", closed: "خلص" };
+  var HB_LABEL = { new: "مستني صاحب الوحدة", accepted: "مقبول", confirmed: "مؤكد", declined: "مرفوض", done: "خلص", cancelled: "ملغي" };
+
+  function drawStats() {
+    var live = 0;
+    for (var i = 0; i < BK.length; i++) if (BK[i].status !== "cancelled") live++;
+    var cells = [["حجوزاتي", arNum(live)], ["عروض السعر", arNum(QT.length)], ["حجوزات الإيجار", arNum(HB.length)]];
+    var html = "";
+    for (var k = 0; k < cells.length; k++) {
+      html += '<div class="stat"><b>' + esc(cells[k][1]) + '</b><span>' + esc(cells[k][0]) + '</span></div>';
+    }
+    $("stats").innerHTML = html;
+  }
+
+  function drawTabs() {
+    var tabs = [["bk", "حجوزاتي"], ["qt", "عروض السعر"], ["hb", "الإيجار"]];
+    var html = "";
+    for (var i = 0; i < tabs.length; i++) {
+      html += '<button class="tab' + (TAB === tabs[i][0] ? " on" : "") + '" data-tab="' + tabs[i][0] + '">' + esc(tabs[i][1]) + '</button>';
+    }
+    $("tabs").innerHTML = html;
+    var bs = $("tabs").getElementsByTagName("button");
+    for (var j = 0; j < bs.length; j++) {
+      bs[j].onclick = function () { TAB = this.getAttribute("data-tab"); paint(); };
+    }
+  }
+
+  function paint() {
+    drawTabs();
+    show("tabBk", TAB === "bk"); show("tabQt", TAB === "qt"); show("tabHb", TAB === "hb");
+    if (TAB === "bk") drawBookings();
+    if (TAB === "qt") drawQuotes();
+    if (TAB === "hb") drawHost();
+  }
+
+  function drawBookings() {
+    if (!BK.length) {
+      $("bkSub").textContent = "لسه مفيش حجوزات. اختار برنامج واحجزه، وهتلاقيه هنا.";
+      $("bkList").innerHTML = '<div class="acts"><a class="go" href="programs.html">شوف البرامج</a></div>';
+      return;
+    }
+    $("bkSub").textContent = "عندك " + arNum(BK.length) + " حجز.";
+    var html = "";
+    for (var i = 0; i < BK.length; i++) {
+      var b = BK[i];
+      html += '<div class="item"><div class="t">' + esc(b.program_title || "برنامج")
+        + ' <span class="badge ' + (BK_CLS[b.status] || "wait") + '">' + esc(BK_LABEL[b.status] || b.status || "") + '</span></div>'
+        + '<div class="m">' + (b.travel_date ? "سفر " + arNum(b.travel_date) + " · " : "")
+        + arNum(b.adults || 0) + " فرد" + (b.children ? " + " + arNum(b.children) + " طفل" : "")
+        + (b.total ? " · الإجمالي: " + money(b.total) : " · السعر عند الطلب") + '</div>'
+        + '<div class="m">كود الحجز:</div><div class="code">' + esc(b.code || "—") + '</div>'
+        + '<div class="acts"><a class="go" href="trip.html?code=' + encodeURIComponent(b.code || "") + '">حساب الرحلة</a>'
+        + '<a href="program.html?id=' + encodeURIComponent(b.program_id || "") + '">صفحة البرنامج</a></div></div>';
+    }
+    $("bkList").innerHTML = html;
+  }
+
+  function drawQuotes() {
+    if (!QT.length) {
+      $("qtSub").textContent = "مفيش طلبات عروض سعر. لو عايز سعر لبرنامج، اطلبه من صفحته.";
+      $("qtList").innerHTML = "";
+      return;
+    }
+    $("qtSub").textContent = "عندك " + arNum(QT.length) + " طلب.";
+    var html = "";
+    for (var i = 0; i < QT.length; i++) {
+      var q = QT[i];
+      html += '<div class="item"><div class="t">' + esc(q.program_title || "برنامج")
+        + ' <span class="badge ' + (q.status === "closed" ? "ok" : "wait") + '">' + esc(QT_LABEL[q.status] || q.status || "جديد") + '</span></div>'
+        + '<div class="m">' + day(q.created_at) + (q.code ? " · كود " + esc(q.code) : "") + '</div>'
+        + '<div class="m">' + (q.adults ? arNum(q.adults) + " فرد" : "") + (q.notes ? " · " + esc(q.notes) : "") + '</div></div>';
+    }
+    $("qtList").innerHTML = html;
+  }
+
+  function drawHost() {
+    if (!HB.length) {
+      $("hbSub").textContent = "مفيش حجوزات إيجار. شوف الوحدات المتاحة.";
+      $("hbList").innerHTML = '<div class="acts"><a class="go" href="stays.html">شوف الوحدات</a></div>';
+      return;
+    }
+    $("hbSub").textContent = "عندك " + arNum(HB.length) + " حجز.";
+    var html = "";
+    for (var i = 0; i < HB.length; i++) {
+      var b = HB[i];
+      html += '<div class="item"><div class="t">' + esc(b.code || "حجز")
+        + ' <span class="badge ' + (b.status === "confirmed" || b.status === "done" ? "ok" : (b.status === "declined" || b.status === "cancelled" ? "bad" : "wait")) + '">'
+        + esc(HB_LABEL[b.status] || b.status || "") + '</span></div>'
+        + '<div class="m">' + (b.months ? arNum(b.months) + " شهر" : arNum(b.nights || 0) + " ليلة") + " · من " + arNum(b.check_in || "—")
+        + (b.total ? " · " + money(b.total) : "") + '</div></div>';
+    }
+    $("hbList").innerHTML = html;
+  }
+
+  function boot() {
+    var s = sess();
+    if (!s || !s.user || !s.user.id) {
+      show("state", false); show("noAuth", true);
+      return;
+    }
+    PHONE = (s.user.phone || "").replace(/[^0-9]/g, "");
+    var jobs = [];
+    jobs.push(api("/rest/v1/bookings?customer_id=eq." + encodeURIComponent(s.user.id)
+      + "&select=id,code,program_id,program_title,travel_date,status,total,adults,children,created_at&order=created_at.desc&limit=50")
+      .then(function (rows) { BK = rows || []; }));
+    jobs.push(api("/rest/v1/profiles?id=eq." + encodeURIComponent(s.user.id) + "&select=phone,name&limit=1")
+      .then(function (rows) {
+        var p = rows && rows[0];
+        if (p && p.phone) PHONE = String(p.phone).replace(/[^0-9]/g, "");
+        if (p && p.name) $("who").textContent = "أهلًا " + p.name + " — حجوزاتك وطلباتك في مكان واحد.";
+      }));
+    Promise.all(jobs).then(function () {
+      var q = [];
+      if (PHONE) {
+        q.push(api("/rest/v1/quote_requests?phone=eq." + encodeURIComponent(PHONE)
+          + "&select=id,code,program_title,status,adults,notes,created_at&order=created_at.desc&limit=50")
+          .then(function (rows) { QT = rows || []; }));
+        q.push(api("/rest/v1/host_bookings?guest_phone=eq." + encodeURIComponent(PHONE)
+          + "&select=id,code,listing_id,nights,months,check_in,total,status,created_at&order=created_at.desc&limit=50")
+          .then(function (rows) { HB = rows || []; }));
+      }
+      return Promise.all(q);
+    }).then(function () {
+      show("state", false); show("stats", true); show("tabs", true);
+      drawStats(); paint();
+    }).catch(function (e) { msg(e.message || "حصلت مشكلة.", "err"); show("state", false); });
+  }
+
+  $("out").onclick = function () {
+    try { localStorage.removeItem(SKEY); } catch (e) {}
+    location.href = "login.html";
+    return false;
+  };
+
+  try { boot(); } catch (e) { msg("حصلت مشكلة في تحميل الصفحة.", "err"); }
+})();
+</script>
+</body>
+</html>

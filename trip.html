@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حساب الرحلة — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.tp{max-width:640px;margin:0 auto;padding:18px 16px 44px}
+.h1{font-size:25px;font-weight:900;margin:8px 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.panel h2{font-size:17px;margin:0 0 10px}
+.f{margin:0 0 12px}
+.f label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:700}
+.f input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)}
+.msg{display:none;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px;font-weight:700}
+.msg.ok{display:block;background:rgba(95,208,188,.12);color:#5FD0BC;border:1px solid rgba(95,208,188,.35)}
+.msg.err{display:block;background:rgba(255,138,122,.12);color:#FF9A8C;border:1px solid rgba(255,138,122,.35)}
+.hide{display:none}
+.warn{background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.35);border-radius:10px;padding:10px 12px;font-size:13.5px;color:#E4C25B}
+.badge{border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:800;display:inline-block}
+.badge.ok{background:rgba(95,208,188,.12);color:#5FD0BC;border:1px solid rgba(95,208,188,.35)}
+.badge.wait{background:rgba(201,162,39,.12);color:#E4C25B;border:1px solid rgba(201,162,39,.35)}
+.badge.bad{background:rgba(255,138,122,.12);color:#FF9A8C;border:1px solid rgba(255,138,122,.35)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border-bottom:0}
+.row b{font-weight:800}
+.code{direction:ltr;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;letter-spacing:2px;font-weight:800;background:#050B0F;color:var(--sand2);border-radius:10px;padding:10px;margin:6px 0 0}
+.tl{list-style:none;padding:0;margin:8px 0 0}
+.tl li{padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink2)}
+.tl li:last-child{border-bottom:0}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></div>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="account.html">حسابي</a></nav>
+</div></header>
+
+<main class="tp">
+  <h1 class="h1">حساب الرحلة</h1>
+  <p class="sub">اكتب كود الحجز والرقم السري اللي وصلك، وهتشوف كل تفاصيل رحلتك.</p>
+
+  <div id="msg" class="msg"></div>
+
+  <section id="form" class="panel">
+    <form id="f" onsubmit="return false">
+      <div class="f"><label>كود الحجز</label><input id="code" placeholder="SKD-XXXXXX" autocomplete="off"></div>
+      <div class="f"><label>الرقم السري (٤ أرقام) — لو داخل بحسابك مش محتاجه</label><input id="pin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••"></div>
+      <button class="btn wide" id="go" type="submit">افتح الرحلة</button>
+    </form>
+  </section>
+
+  <section id="view" class="hide">
+    <div class="panel">
+      <h2 id="prTitle">—</h2>
+      <div style="margin:6px 0 10px"><span id="st" class="badge wait">—</span></div>
+      <div class="row"><span>الشركة</span><b id="coName">—</b></div>
+      <div class="row"><span>تاريخ السفر</span><b id="date">—</b></div>
+      <div class="row"><span>الأفراد</span><b id="pax">—</b></div>
+      <div class="row"><span>الإجمالي</span><b id="total">—</b></div>
+      <div class="row"><span>اسم الحاجز</span><b id="cname">—</b></div>
+      <div class="code" id="codeView">—</div>
+    </div>
+
+    <div class="panel hide" id="payPanel">
+      <h2>التحويل</h2>
+      <p class="sub" style="margin:0 0 10px">حوّل المبلغ على حساب الشركة ده، وبعدها ابعت صورة التحويل للشركة.</p>
+      <div class="row"><span>البنك</span><b id="bank">—</b></div>
+      <div class="row"><span>رقم الحساب</span><b id="acc">—</b></div>
+      <div class="row"><span>صاحب الحساب</span><b id="holder">—</b></div>
+    </div>
+
+    <div class="panel">
+      <h2>متابعة الرحلة</h2>
+      <ul class="tl" id="tl"><li>بنجهّز التفاصيل…</li></ul>
+    </div>
+
+    <div class="panel">
+      <h2>مشاركة رقمي مع الشركة</h2>
+      <p class="sub" style="margin:0 0 10px" id="shareNote">رقمك مخفي لحد ما توافق. لو عايز الشركة تكلمك، اسمح بمشاركته.</p>
+      <div id="shareBtns"></div>
+    </div>
+
+    <p><a href="account.html" style="color:var(--teal);font-weight:800">رجوع لحسابي</a></p>
+  </section>
+
+  <noscript>
+    <div class="panel"><p class="warn">الصفحة دي محتاجة جافاسكريبت عشان تجيب تفاصيل الرحلة.</p></div>
+  </noscript>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var U = "https://sunwvwvazcouzorfzalq.supabase.co";
+  var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
+  var SKEY = "sekdi.sess.v1";
+  var CODE = "", PIN = "";
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+  function arNum(n) {
+    var d = "٠١٢٣٤٥٦٧٨٩", out = "", t = String(n == null ? "" : n);
+    for (var i = 0; i < t.length; i++) { var c = parseInt(t.charAt(i), 10); out += (isNaN(c) ? t.charAt(i) : d.charAt(c)); }
+    return out;
+  }
+  function money(n) {
+    var v = Number(n || 0);
+    return arNum((Math.round(v * 100) / 100).toFixed(2).replace(/\.00$/, "")) + " جنيه";
+  }
+  function day(s) { return s ? arNum(String(s).slice(0, 10)) : "—"; }
+  function msg(t, kind) { var m = $("msg"); m.className = "msg " + (kind || "err"); m.textContent = t; }
+  function show(id, on) { var e = $(id); if (e) e.className = on ? e.className.replace(/\bhide\b/g, "").trim() : (e.className + " hide").replace(/\s+/g, " "); }
+  function sess() { try { return JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { return null; } }
+
+  function api(path, body) {
+    var s = sess();
+    var headers = { apikey: K, "Content-Type": "application/json" };
+    headers.Authorization = "Bearer " + (s && s.access_token ? s.access_token : K);
+    return fetch(U + path, { method: "POST", headers: headers, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.text().then(function (t) { var d = null; try { d = t ? JSON.parse(t) : null; } catch (e) { d = null; } if (!r.ok) throw new Error("مش قادر أفتح الرحلة. اتأكد من الكود والرقم السري."); return d; }); });
+  }
+
+  var ST_LABEL = { new: "طلب جديد", confirmed: "مؤكد", awaiting_payment: "مستني التحويل", paid: "مدفوع", payment_unconfirmed: "التحويل تحت المراجعة", done: "خلصت", cancelled: "ملغي" };
+  var ST_CLS = { new: "wait", confirmed: "ok", awaiting_payment: "wait", paid: "ok", payment_unconfirmed: "wait", done: "ok", cancelled: "bad" };
+
+  function open() {
+    CODE = ($("code").value || "").trim().toUpperCase();
+    PIN = ($("pin").value || "").replace(/[^0-9]/g, "");
+    if (CODE.length < 4) { msg("اكتب كود الحجز.", "err"); return; }
+    msg("", "");
+    $("go").disabled = true; $("go").textContent = "بندور…";
+    var s = sess();
+    var own = Promise.resolve(null);
+    if (PIN.length < 4) { msg("اكتب الرقم السري (٤ أرقام) اللي وصلك مع كود الحجز.", "err"); $("go").disabled = false; $("go").textContent = "افتح الرحلة"; return; }
+    own.then(function (rows) {
+      if (rows && rows[0]) {
+        var b = rows[0];
+        b.company_name = b.company_name || "";
+        render(b);
+        $("tl").innerHTML = '<li>' + esc(ST_LABEL[b.status] || b.status) + " — " + day(b.created_at) + '</li>';
+        return null;
+      }
+      if (PIN.length < 4) throw new Error("اكتب الرقم السري (٤ أرقام) اللي وصلك مع كود الحجز.");
+      return api("/rest/v1/rpc/public_booking", { p_code: CODE, p_pin: PIN }).then(function (rs) {
+        var b2 = rs && rs[0];
+        if (!b2) throw new Error("مفيش حجز بالكود والرقم ده.");
+        render(b2);
+        return api("/rest/v1/rpc/booking_timeline", { p_code: CODE, p_pin: PIN }).then(function (tl) {
+          var html = "";
+          for (var i = 0; i < (tl || []).length; i++) {
+            html += '<li>' + esc(ST_LABEL[tl[i].status] || tl[i].status) + " — " + day(tl[i].created_at) + '</li>';
+          }
+          $("tl").innerHTML = html || '<li>لسه مفيش حركات على الحجز.</li>';
+        });
+      });
+    }).catch(function (e) { msg(e.message || "حصلت مشكلة.", "err"); })
+      .then(function () { $("go").disabled = false; $("go").textContent = "افتح الرحلة"; });
+  }
+
+  function apiGet(path) {
+    var s = sess();
+    var headers = { apikey: K, "Content-Type": "application/json" };
+    headers.Authorization = "Bearer " + (s && s.access_token ? s.access_token : K);
+    return fetch(U + path, { headers: headers }).then(function (r) {
+      if (!r.ok) return null;
+      return r.json();
+    }, function () { return null; });
+  }
+
+  function render(b) {
+    $("prTitle").textContent = b.program_title || "برنامج";
+    var st = $("st");
+    st.className = "badge " + (ST_CLS[b.status] || "wait");
+    st.textContent = ST_LABEL[b.status] || b.status || "—";
+    $("coName").textContent = b.company_name || "—";
+    $("date").textContent = day(b.travel_date);
+    $("pax").textContent = arNum(b.adults || 0) + " فرد" + (b.children ? " + " + arNum(b.children) + " طفل" : "");
+    $("total").textContent = b.total ? money(b.total) : "عند الطلب — الشركة هتبعتلك السعر";
+    $("cname").textContent = b.customer_name || "—";
+    $("codeView").textContent = b.code || CODE;
+    if (b.bank_name || b.bank_account) {
+      show("payPanel", true);
+      $("bank").textContent = b.bank_name || "—";
+      $("acc").textContent = b.bank_account || "—";
+      $("holder").textContent = b.bank_holder || "—";
+    }
+    show("form", false);
+    show("view", true);
+    drawShare(b);
+  }
+
+  function drawShare(b) {
+    var box = $("shareBtns");
+    box.innerHTML = "";
+    var on = !!b.phone_shared;
+    var btn = document.createElement("button");
+    btn.className = "btn wide";
+    btn.textContent = on ? "امنع مشاركة رقمي" : "اسمح للشركة تشوف رقمي";
+    btn.onclick = function () {
+      btn.disabled = true;
+      api("/rest/v1/rpc/booking_share_phone", { p_code: CODE, p_pin: PIN, p_on: !on }).then(function () {
+        $("shareNote").textContent = !on ? "رقمك اتشارك مع الشركة." : "رقمك بقى مخفي تاني.";
+        b.phone_shared = !on;
+        drawShare(b);
+      }).catch(function (e) { msg(e.message, "err"); btn.disabled = false; });
+    };
+    box.appendChild(btn);
+  }
+
+  $("f").onsubmit = function () { open(); return false; };
+  var m = /[?&]code=([^&]+)/.exec(location.search || "");
+  if (m) { $("code").value = decodeURIComponent(m[1]); }
+  var s = sess();
+  if (s && s.user && s.user.phone) { $("shareNote").textContent = "رقمك مخفي لحد ما توافق. لو عايز الشركة تكلمك، اسمح بمشاركته."; }
+})();
+</script>
+</body>
+</html>
