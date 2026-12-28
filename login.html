@@ -35,7 +35,7 @@
         <button class="btn wide" type="submit">دخول</button>
       </form>
 
-      <hr style="border:0;border-top:1px solid #E7DFCC;margin:18px 0">
+      <hr style="border:0;border-top:1px solid rgba(255,255,255,.13);margin:18px 0">
       <h3 style="margin:0 0 6px;font-size:17px">لسه مفيش حساب؟</h3>
       <form id="signupForm">
         <div class="f"><label for="sname">الاسم</label><input id="sname" name="sname" required autocomplete="name"></div>
@@ -65,7 +65,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var phone = (d && d.user && d.user.user_metadata && d.user.user_metadata.phone) || "";
     who.className = "ok";
     who.style.display = "block";
-    who.innerHTML = "تم الدخول" + (name ? " — أهلاً " + S.esc(name) : "") + (phone ? " (" + S.esc(phone) + ")" : "") + " · <a href='index.html' style='font-weight:800;color:#0E6B63'>كمّل من الرئيسية</a>";
+    who.innerHTML = "تم الدخول" + (name ? " — أهلاً " + S.esc(name) : "") + (phone ? " (" + S.esc(phone) + ")" : "") + " · <a href='index.html' style='font-weight:800;color:var(--sand2)'>كمّل من الرئيسية</a>";
     document.getElementById("loginForm").style.display = "none";
     /* لو الحساب حساب شركة، نوديه على طول لوحة الشركة */
     var ss = S.sess();
@@ -75,7 +75,7 @@ document.addEventListener("DOMContentLoaded", function () {
         fetch(S.CFG.url + "/rest/v1/companies?owner=eq." + encodeURIComponent(uid) + "&select=id&limit=1", {
           headers: { apikey: S.CFG.key, Authorization: "Bearer " + ((ss && ss.access_token) || S.CFG.key) }
         }).then(function (r) { return r.json(); }).then(function (rows) {
-          if (rows && rows.length) { who.innerHTML += " · <a href='company-panel.html' style='font-weight:800;color:#0E6B63'>لوحة الشركة</a>"; location.href = "company-panel.html"; }
+          if (rows && rows.length) { who.innerHTML += " · <a href='company-panel.html' style='font-weight:800;color:var(--sand2)'>لوحة الشركة</a>"; location.href = "company-panel.html"; }
         }).catch(function () {});
       } catch (e) {}
     }

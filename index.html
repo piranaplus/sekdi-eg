@@ -109,7 +109,7 @@ document.addEventListener("DOMContentLoaded", function () {
         html += '<a class="card" href="program.html?id=' + encodeURIComponent(p.id) + '">'
           + '<div class="body"><h3>' + S.esc(p.title) + '</h3>'
           + '<p>' + S.esc(p.city || "") + (p.days ? " · " + S.esc(p.days) + " يوم" : "") + '</p>'
-          + '<p style="margin-top:6px;color:#0E6B63;font-weight:800">اطلب عرض سعر</p></div></a>';
+          + '<p style="margin-top:6px;color:var(--sand2);font-weight:800">اطلب عرض سعر</p></div></a>';
       }
       box.innerHTML = html;
     }).catch(function (e) {

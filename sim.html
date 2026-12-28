@@ -10,23 +10,23 @@
 .h1{font-size:26px;font-weight:900;margin:8px 0 6px;line-height:1.35}
 .sub{color:var(--muted);font-size:14.5px;margin:0 0 14px}
 .tabs{display:flex;gap:8px;margin:0 0 14px}
-.tab{flex:1;text-align:center;padding:11px 8px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:800;font-size:14.5px;color:var(--ink2);cursor:pointer}
+.tab{flex:1;text-align:center;padding:11px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:800;font-size:14.5px;color:var(--ink2);cursor:pointer}
 .tab.on{background:var(--teal);color:#fff;border-color:var(--teal)}
-.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
 .panel h2{font-size:17px;margin:0 0 10px}
 .bar{height:10px;background:var(--cream);border-radius:99px;overflow:hidden;margin:8px 0 6px}
 .bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .3s}
 .bar.hot i{background:#B42318}
-.kv{display:flex;justify-content:space-between;font-size:13.5px;color:#2C3532;margin:4px 0}
+.kv{display:flex;justify-content:space-between;font-size:13.5px;color:var(--ink2);margin:4px 0}
 .kv b{font-weight:900}
-.opt{display:block;width:100%;text-align:right;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;margin:0 0 9px;font-family:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+.opt{display:block;width:100%;text-align:right;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px;margin:0 0 9px;font-family:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
 .opt:hover{border-color:var(--teal)}
 .opt .m{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-.opt.pick{border-color:var(--teal);background:#F2FAF8}
+.opt.pick{border-color:var(--teal);background:rgba(201,162,39,.10)}
 .msg{display:none;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px;font-weight:700}
-.msg.ok{display:block;background:#E8F4F2;color:#0B5A53;border:1px solid #BFE0DA}
-.msg.err{display:block;background:#FDECEA;color:#8C1A12;border:1px solid #F3C9C4}
-.warn{background:#FFF6E5;border:1px solid #F0DDB4;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#6B4E12}
+.msg.ok{display:block;background:rgba(95,208,188,.12);color:#5FD0BC;border:1px solid rgba(95,208,188,.35)}
+.msg.err{display:block;background:rgba(255,138,122,.12);color:#FF9A8C;border:1px solid rgba(255,138,122,.35)}
+.warn{background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.35);border-radius:10px;padding:10px 12px;font-size:13.5px;color:#E4C25B}
 .big{font-size:34px;font-weight:900;color:var(--teal);line-height:1.1}
 .hide{display:none}
 </style>
@@ -50,7 +50,7 @@
     <div class="panel">
       <h2>١. اختار الرحلة</h2>
       <div class="f" style="margin:0 0 10px"><label style="display:block;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:5px">الوجهة</label>
-        <select id="dest" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:16px">
+        <select id="dest" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:16px;background:#0A1620;color:var(--ink)">
           <option value="aswan">أسوان</option><option value="luxor">الأقصر</option><option value="sharm">شرم الشيخ</option><option value="hurghada">الغردقة</option>
         </select></div>
       <div class="kv"><span>عدد الأيام</span><b id="daysVal">٤</b></div>
@@ -96,7 +96,7 @@
     </div>
     <div class="panel">
       <h2 id="caseTitle">—</h2>
-      <p id="caseBody" style="font-size:14.5px;margin:0 0 10px;color:#2C3532">—</p>
+      <p id="caseBody" style="font-size:14.5px;margin:0 0 10px;color:var(--ink2)">—</p>
       <div id="caseOptions"></div>
     </div>
     <div id="officeResult" class="hide">
@@ -201,7 +201,7 @@
     box.innerHTML = "";
     if (st.body) {
       var p = document.createElement("p");
-      p.style.cssText = "font-size:14.5px;margin:0 0 10px;color:#2C3532";
+      p.style.cssText = "font-size:14.5px;margin:0 0 10px;color:var(--ink2)";
       p.textContent = st.body;
       box.appendChild(p);
     }

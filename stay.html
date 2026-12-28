@@ -13,19 +13,19 @@
 @media(max-width:480px){.gal img{height:120px}.gal img:first-child{height:190px}}
 h1{font-size:23px;font-weight:900;margin:0 0 4px;line-height:1.4}
 .meta{color:var(--muted);font-size:14px;margin:0 0 12px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
 .panel h2{font-size:17px;margin:0 0 10px}
 .price{font-size:20px;font-weight:900;color:var(--teal)}
 .f{margin:0 0 12px}
 .f label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:700}
-.f input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink)}
+.f input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:480px){.two{grid-template-columns:1fr}}
 .msg{display:none;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px;font-weight:700}
-.msg.ok{display:block;background:#E8F4F2;color:#0B5A53;border:1px solid #BFE0DA}
-.msg.err{display:block;background:#FDECEA;color:#8C1A12;border:1px solid #F3C9C4}
-.warn{background:#FFF6E5;border:1px solid #F0DDB4;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#6B4E12}
-.code{direction:ltr;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:2px;font-weight:900;background:#0B1F24;color:#F1E4C3;border-radius:12px;padding:14px;margin:10px 0}
+.msg.ok{display:block;background:rgba(95,208,188,.12);color:#5FD0BC;border:1px solid rgba(95,208,188,.35)}
+.msg.err{display:block;background:rgba(255,138,122,.12);color:#FF9A8C;border:1px solid rgba(255,138,122,.35)}
+.warn{background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.35);border-radius:10px;padding:10px 12px;font-size:13.5px;color:#E4C25B}
+.code{direction:ltr;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:2px;font-weight:900;background:#050B0F;color:var(--sand2);border-radius:12px;padding:14px;margin:10px 0}
 .hide{display:none}
 </style>
 </head>
@@ -52,7 +52,7 @@ h1{font-size:23px;font-weight:900;margin:0 0 4px;line-height:1.4}
 
     <section class="panel">
       <h2>عن الوحدة</h2>
-      <p id="details" style="margin:0;font-size:14.5px;color:#2C3532;line-height:1.9">—</p>
+      <p id="details" style="margin:0;font-size:14.5px;color:var(--ink2);line-height:1.9">—</p>
     </section>
 
     <section class="panel" id="bookPanel">
