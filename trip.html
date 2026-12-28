@@ -114,7 +114,12 @@
     var v = Number(n || 0);
     return arNum((Math.round(v * 100) / 100).toFixed(2).replace(/\.00$/, "")) + " جنيه";
   }
-  function day(s) { return s ? arNum(String(s).slice(0, 10)) : "—"; }
+  function day(s) {
+    if (!s) return "—";
+    var p = String(s).slice(0, 10).split("-");
+    if (p.length === 3) return arNum(p[2] + "-" + p[1] + "-" + p[0]);
+    return arNum(s);
+  }
   function msg(t, kind) { var m = $("msg"); m.className = "msg " + (kind || "err"); m.textContent = t; }
   function show(id, on) { var e = $(id); if (e) e.className = on ? e.className.replace(/\bhide\b/g, "").trim() : (e.className + " hide").replace(/\s+/g, " "); }
   function sess() { try { return JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { return null; } }

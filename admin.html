@@ -138,7 +138,12 @@
     var s = (Math.round(v * 100) / 100).toFixed(2).replace(/\.00$/, "");
     return arNum(s) + " جنيه";
   }
-  function day(s) { return s ? arNum(String(s).slice(0, 10)) : "—"; }
+  function day(s) {
+    if (!s) return "—";
+    var p = String(s).slice(0, 10).split("-");
+    if (p.length === 3) return arNum(p[2] + "-" + p[1] + "-" + p[0]);
+    return arNum(s);
+  }
 
   function req(path, opts) {
     opts = opts || {};

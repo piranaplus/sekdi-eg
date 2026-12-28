@@ -63,8 +63,8 @@
       </div>
       <div class="f"><label for="sDest">الوجهة أو نوع الرحلة</label><input id="sDest" placeholder="مثال: تركيا ٧ أيام، أو نايل كروز" required></div>
       <div class="grid2">
-        <div class="f"><label for="sFrom">من تاريخ</label><input id="sFrom" type="date"></div>
-        <div class="f"><label for="sTo">لحد تاريخ</label><input id="sTo" type="date"></div>
+        <div class="f"><label for="sFrom">من تاريخ</label><input id="sFrom" inputmode="numeric" placeholder="٢٥/٠٣/٢٠٢٧"></div>
+        <div class="f"><label for="sTo">لحد تاريخ</label><input id="sTo" inputmode="numeric" placeholder="٠١/٠٤/٢٠٢٧"></div>
       </div>
       <div class="grid2">
         <div class="f"><label for="sAdults">عدد الأفراد</label><input id="sAdults" type="number" min="1" value="2" inputmode="numeric"></div>
@@ -145,7 +145,20 @@
     var v = Number(n || 0);
     return arNum((Math.round(v * 100) / 100).toFixed(2).replace(/\.00$/, "")) + " جنيه";
   }
-  function day(s) { return s ? arNum(String(s).slice(0, 10)) : "—"; }
+  function day(s) {
+    if (!s) return "—";
+    var p = String(s).slice(0, 10).split("-");
+    if (p.length === 3) return arNum(p[2] + "-" + p[1] + "-" + p[0]);
+    return arNum(s);
+  }
+  function parseDate(v) {
+    var t = String(v || "").replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); }).trim();
+    if (!t) return null;
+    var m = t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+    if (m) return m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t;
+    return "BAD";
+  }
   function msg(t, kind) { var m = $("msg"); m.className = "msg " + (kind || "err"); m.textContent = t; if (!t) m.className = "msg"; }
   function show(id, on) {
     var e = $(id); if (!e) return;
@@ -180,7 +193,8 @@
     if (name.length < 3) { msg("اكتب اسمك.", "err"); return false; }
     if (phone.length < 10) { msg("اكتب رقم موبايل صحيح.", "err"); return false; }
     if (dest.length < 3) { msg("اكتب الوجهة أو نوع الرحلة.", "err"); return false; }
-    var from = $("sFrom").value || null, to = $("sTo").value || null;
+    var from = parseDate($("sFrom").value), to = parseDate($("sTo").value);
+    if (from === "BAD" || to === "BAD") { msg("اكتب التاريخ بالشكل يوم/شهر/سنة، مثال ٢٥/٠٣/٢٠٢٧.", "err"); return false; }
     if (from && to && to < from) { msg("تاريخ الرجوع قبل تاريخ السفر.", "err"); return false; }
     var budget = Number($("sBudget").value || 0);
     msg("");

@@ -96,7 +96,7 @@ document.addEventListener("DOMContentLoaded", function () {
       var ctry = (p.country && p.country !== "EG") ? p.country : "";
       metaEl.textContent = [p.city, ctry, p.days ? S.ar(p.days) + " يوم" : ""].filter(Boolean).join(" · ");
       detEl.textContent = p.details || "التفاصيل عند الشركة.";
-      if (p.dates && p.dates.length) datesEl.textContent = "مواعيد متاحة: " + p.dates.map(function (d) { return S.ar(d); }).join(" · ");
+      if (p.dates && p.dates.length) datesEl.textContent = "مواعيد متاحة: " + p.dates.map(function (d) { var q = String(d).slice(0, 10).split("-"); return S.ar(q.length === 3 ? q[2] + "-" + q[1] + "-" + q[0] : d); }).join(" · ");
       document.title = (p.title || "برنامج") + " — سيكدي";
     }).catch(function (e) {
       detEl.textContent = "مش قادرين نحمّل البرنامج دلوقتي: " + (e && e.message ? e.message : "");
