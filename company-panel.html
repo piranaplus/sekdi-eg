@@ -378,6 +378,7 @@
         + (b.travel_date ? " · سفر " + arNum(b.travel_date) : "") + " · كود " + esc(b.code || "") + '</div>'
         + '<div class="m">الإجمالي: ' + money(b.total) + " · صافيك: " + money(b.net) + '</div>'
         + (b.gift_to ? '<div class="m">هدية لـ ' + esc(b.gift_to) + (b.gift_message ? " — «" + esc(b.gift_message) + "»" : "") + '</div>' : "")
+        + (b.receipt_url ? '<div class="acts"><button class="go" data-rc="' + esc(b.receipt_url) + '">صورة التحويل</button></div>' : "")
         + '<div class="acts">'
         + (b.status === "new" ? '<button class="go" data-bk="' + esc(b.id) + '">أكّد الحجز</button>' : "")
         + '</div></div>';
@@ -386,7 +387,25 @@
     var bs = list.getElementsByTagName("button");
     for (var j = 0; j < bs.length; j++) {
       bs[j].onclick = function () {
+        var rc = this.getAttribute("data-rc");
+        if (rc) {
+          var sb = this; sb.disabled = true;
+          var s3 = sess();
+          fetch(U + "/storage/v1/object/sign/receipts/" + rc, {
+            method: "POST",
+            headers: { apikey: K, "Content-Type": "application/json", Authorization: "Bearer " + (s3 && s3.access_token ? s3.access_token : K) },
+            body: JSON.stringify({ expiresIn: 600 })
+          }).then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+              if (!d || !d.signedURL) throw new Error("مش قادر أفتح الصورة.");
+              window.open(U + "/storage/v1" + d.signedURL, "_blank");
+              sb.disabled = false;
+            })
+            .catch(function (e) { msg(e.message || "مش قادر أفتح الصورة.", "err"); sb.disabled = false; });
+          return;
+        }
         var id = this.getAttribute("data-bk"), self = this;
+        if (!id) return;
         self.disabled = true; clearMsg();
         api("/rest/v1/bookings?id=eq." + encodeURIComponent(id), {
           method: "PATCH", prefer: "return=minimal",
@@ -431,7 +450,7 @@
 
   function loadBookings() {
     return api("/rest/v1/company_bookings?company_id=eq." + encodeURIComponent(CO.id)
-      + "&select=id,code,program_title,customer_name,phone,adults,children,travel_date,status,total,net,gift_to,gift_message,created_at&order=created_at.desc&limit=100")
+      + "&select=id,code,program_title,customer_name,phone,adults,children,travel_date,status,total,net,gift_to,gift_message,receipt_url,created_at&order=created_at.desc&limit=100")
       .then(function (rows) { BOOKS = rows || []; drawStats(); if (TAB === "bk") drawBookings(); if (TAB === "pf") drawProfit(); });
   }
 

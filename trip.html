@@ -66,10 +66,18 @@
 
     <div class="panel hide" id="payPanel">
       <h2>التحويل</h2>
-      <p class="sub" style="margin:0 0 10px">حوّل المبلغ على حساب الشركة ده، وبعدها ابعت صورة التحويل للشركة.</p>
+      <p class="sub" style="margin:0 0 10px">حوّل المبلغ على حساب الشركة ده، وبعدها ارفع صورة التحويل. مفيش أي دفع جوه المنصة.</p>
       <div class="row"><span>البنك</span><b id="bank">—</b></div>
       <div class="row"><span>رقم الحساب</span><b id="acc">—</b></div>
       <div class="row"><span>صاحب الحساب</span><b id="holder">—</b></div>
+    </div>
+
+    <div class="panel hide" id="rcPanel">
+      <h2>صورة التحويل</h2>
+      <p class="sub" style="margin:0 0 10px" id="rcNote">لو حوّلت المبلغ، ارفع صورة التحويل والشركة تراجعها.</p>
+      <div id="rcState" style="margin:0 0 10px"></div>
+      <div class="f"><label for="rcFile">صورة التحويل (JPG أو PNG)</label><input id="rcFile" type="file" accept="image/*"></div>
+      <button class="btn wide" id="rcBtn" type="button">ارفع الصورة</button>
     </div>
 
     <div class="panel">
@@ -207,6 +215,8 @@
       $("acc").textContent = b.bank_account || "—";
       $("holder").textContent = b.bank_holder || "—";
     }
+    var paySt = b.status === "confirmed" || b.status === "awaiting_payment" || b.status === "payment_unconfirmed" || b.status === "paid" || b.status === "done";
+    if (paySt) { show("rcPanel", true); drawReceipt(b); }
     show("form", false);
     show("view", true);
     drawShare(b);
@@ -229,6 +239,39 @@
     };
     box.appendChild(btn);
     drawSave(b);
+  }
+
+  function drawReceipt(b) {
+    var st = $("rcState");
+    if (b.status === "payment_unconfirmed") st.innerHTML = '<span class="badge wait">التحويل تحت المراجعة</span>';
+    else if (b.status === "paid") st.innerHTML = '<span class="badge ok">التحويل اتأكد</span>';
+    else st.innerHTML = '<span class="badge wait">مستني التحويل</span>';
+    $("rcBtn").onclick = function () {
+      var f = $("rcFile").files && $("rcFile").files[0];
+      if (!f) { msg("اختار صورة التحويل الأول.", "err"); return; }
+      if (f.size > 5 * 1024 * 1024) { msg("الصورة كبيرة. خليها أقل من ٥ ميجا.", "err"); return; }
+      var btn = this; btn.disabled = true; btn.textContent = "بنرفع…";
+      var s = sess();
+      var ext = (f.name.split(".").pop() || "jpg").toLowerCase();
+      var path = (b.code || CODE) + "/" + Date.now() + "." + ext;
+      fetch(U + "/storage/v1/object/receipts/" + path, {
+        method: "POST",
+        headers: {
+          apikey: K,
+          Authorization: "Bearer " + (s && s.access_token ? s.access_token : K),
+          "Content-Type": f.type || "image/jpeg",
+          "x-upsert": "true"
+        },
+        body: f
+      }).then(function (r) {
+        if (!r.ok) throw new Error("رفع الصورة متمش. جرّب صورة أصغر.");
+        return api("/rest/v1/rpc/booking_receipt", { p_code: b.code || CODE, p_path: path, p_pin: PIN });
+      }).then(function () {
+        msg("صورة التحويل وصلت، والشركة هتراجعها.", "ok");
+        st.innerHTML = '<span class="badge wait">التحويل تحت المراجعة</span>';
+        btn.textContent = "تم الرفع";
+      }).catch(function (e) { msg(e.message || "حصلت مشكلة.", "err"); btn.disabled = false; btn.textContent = "ارفع الصورة"; });
+    };
   }
 
   function drawSave(b) {
