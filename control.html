@@ -47,6 +47,11 @@ body{background:#0A1118}
 .hide{display:none !important}
 .gate{max-width:420px;margin:60px auto;padding:0 18px;text-align:center;color:var(--muted);font-size:14px;line-height:2}
 .gate b{display:block;color:var(--ink);font-size:18px;margin-bottom:8px}
+.gateBtn{display:block;width:100%;margin:18px 0 0;background:var(--gold);border:0;border-radius:14px;color:#101820;font-weight:900;font-size:16px;padding:15px;font-family:inherit}
+.dev{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:0 0 9px;background:#0D1822;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dev .dn{font-size:13.5px;font-weight:800}
+.dev .ds{font-size:11.5px;color:var(--muted);margin-top:3px}
+.dev button{background:transparent;border:1px solid rgba(255,138,122,.4);color:#FF9A8C;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:900;font-family:inherit}
 .money{font-size:12.5px;color:var(--muted);line-height:1.9}
 .money b{color:var(--gold2);font-size:14px}
 .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:7px 0;font-size:12.5px}
@@ -61,11 +66,15 @@ body{background:#0A1118}
 </div>
 
 <div id="gate" class="gate hide">
-  <b>لوحة المالك</b>
-  اكتب الكود القصير (٦ حروف/أرقام) اللي وصلك، وهتفتح على طول.
-  <div style="margin-top:14px;display:flex;gap:8px">
-    <input id="pk" placeholder="S7K9D2" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0F1B26;color:#fff;font-family:inherit;font-size:16px;text-align:center;letter-spacing:2px">
-    <button id="pkBtn" style="background:var(--gold);border:0;border-radius:12px;color:#101820;font-weight:900;padding:0 16px;font-family:inherit">فتح</button>
+  <b id="gTitle">اللوحة دي للمالك بس</b>
+  <div id="gText">الجهاز ده مش مربوط بحساب المالك، فمفيش أي بيانات بتوصله.</div>
+  <button id="bindBtn" class="gateBtn hide">اربط موبايلي كمالك</button>
+  <div id="gCodeWrap" class="hide" style="margin-top:16px">
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">الكود الاحتياطي (لو ضيّعت موبايلك المربوط)</div>
+    <div style="display:flex;gap:8px">
+      <input id="pk" placeholder="الكود" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0F1B26;color:#fff;font-family:inherit;font-size:16px;text-align:center;letter-spacing:2px">
+      <button id="pkBtn" style="background:var(--gold);border:0;border-radius:12px;color:#101820;font-weight:900;padding:0 16px;font-family:inherit">ربط</button>
+    </div>
   </div>
 </div>
 
@@ -78,6 +87,11 @@ body{background:#0A1118}
     <div class="panel">
       <h2>مستني موافقتك</h2>
       <div id="homeQueue"></div>
+    </div>
+    <div class="panel">
+      <h2>الأجهزة المربوطة</h2>
+      <div id="devList"></div>
+      <div class="s" style="font-size:12px;color:var(--muted);margin-top:8px">اللوحة بتفتح على الأجهزة دي بس. لو شاك في جهاز، الغيه.</div>
     </div>
   </section>
 
@@ -115,8 +129,8 @@ body{background:#0A1118}
   "use strict";
   var U = "https://sunwvwvazcouzorfzalq.supabase.co";
   var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
-  var SK = "sekdi.owner.sess", KK = "sekdi.owner.key";
-  var TAB = "home", DATA = {}, TOK = null;
+  var DK = "sekdi.owner.dev";
+  var TAB = "home", DATA = {}, TOKEN = null, BOUND = false;
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -133,28 +147,30 @@ body{background:#0A1118}
     var v = Number(n || 0);
     return ar(v.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, "٬")) + " جنيه";
   }
+  function dt(s) {
+    if (!s) return "";
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return "";
+    var p = function (x) { return (x < 10 ? "0" : "") + x; };
+    return ar(p(d.getDate())) + "/" + ar(p(d.getMonth() + 1)) + " " + ar(p(d.getHours())) + ":" + ar(p(d.getMinutes()));
+  }
   function msg(t, kind) {
     var m = $("msg"); if (!m) return;
     m.className = "msg " + (kind || "err"); m.textContent = t;
     setTimeout(function () { if (m.textContent === t) { m.className = "msg"; m.textContent = ""; } }, 4500);
   }
-  function qs(name) {
-    var m = new RegExp("[?&]" + name + "=([^&]*)").exec(location.search || "");
-    return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "";
-  }
-  function api(path, opts) {
-    opts = opts || {};
-    var h = { apikey: K, "Content-Type": "application/json" };
-    h.Authorization = "Bearer " + (opts.tok || TOK || K);
-    if (opts.prefer) h.Prefer = opts.prefer;
-    return fetch(U + path, {
-      method: opts.method || "GET", headers: h,
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
+
+  /* ---------- السيرفر: كل حاجة من دالة واحدة بالتوكن ---------- */
+  function rpc(fn, body) {
+    return fetch(U + "/rest/v1/rpc/" + fn, {
+      method: "POST",
+      headers: { apikey: K, "Content-Type": "application/json" },
+      body: JSON.stringify(body || {})
     }).then(function (r) {
       return r.text().then(function (t) {
         var d = null; try { d = t ? JSON.parse(t) : null; } catch (e) {}
         if (!r.ok) {
-          var e = (d && (d.message || d.msg || d.hint || d.error_description || d.error)) || ("HTTP " + r.status);
+          var e = (d && (d.message || d.msg || d.hint)) || ("HTTP " + r.status);
           throw new Error(e);
         }
         return d;
@@ -162,116 +178,90 @@ body{background:#0A1118}
     });
   }
 
-  function isPhone() {
+  function getTok() {
+    try { return localStorage.getItem(DK) || ""; } catch (e) { return ""; }
+  }
+  function setTok(t) {
+    try { if (t) localStorage.setItem(DK, t); else localStorage.removeItem(DK); } catch (e) {}
+  }
+
+  function deviceLabel() {
     var ua = navigator.userAgent || "";
-    return /Mobi|Android|iPhone|iPad|iPod|Windows Phone/i.test(ua) || (window.innerWidth <= 560);
+    if (/iPhone|iPad|iPod/i.test(ua)) return "آيفون";
+    if (/Android/i.test(ua)) return "موبايل أندرويد";
+    if (/Windows/i.test(ua)) return "كمبيوتر ويندوز";
+    if (/Macintosh/i.test(ua)) return "ماك";
+    return "جهاز";
   }
 
-  function signIn(creds) {
-    return api("/auth/v1/token?grant_type=password", {
-      method: "POST",
-      body: { email: creds.email, password: creds.password }
-    }).then(function (d) {
-      if (!d || !d.access_token) throw new Error("login failed");
-      return d;
-    });
+  /* ---------- البوابة ---------- */
+  function showGate(mode) {
+    $("gate").className = "gate";
+    $("app").className = "ctl hide";
+    $("nav").className = "nav hide";
+    if (mode === "bind") {
+      $("gTitle").textContent = "اللوحة دي للمالك بس";
+      $("gText").innerHTML = "مفيش جهاز مربوط لحد دلوقتي.<br>دوسة واحدة وموبايلك يبقى هو المفتاح — من غير كود ولا باسورد.";
+      $("bindBtn").className = "gateBtn";
+      $("bindBtn").disabled = false;
+      $("bindBtn").textContent = "اربط موبايلي كمالك";
+      $("gCodeWrap").className = "hide";
+    } else {
+      $("gTitle").textContent = "اللوحة دي للمالك بس";
+      $("gText").innerHTML = "الجهاز ده مش مربوط بحساب المالك، فمفيش أي بيانات بتوصله.";
+      $("bindBtn").className = "gateBtn hide";
+      $("gCodeWrap").className = "";
+    }
   }
 
-  function xorDecode(b64) {
-    var pad = "sekdi2026", raw = "", out = "", i;
-    try { raw = atob(b64); } catch (e) { return ""; }
-    for (i = 0; i < raw.length; i++) out += String.fromCharCode(raw.charCodeAt(i) ^ pad.charCodeAt(i % pad.length));
-    return out;
-  }
-
-  var OWNER_EMAIL = "owner@sekdi.local";
-  var OWNER_BLOB = "AAwBAzBrWEZ8HycYACdcQnBDR1IvDw==";
-
-  function enter(d) {
-    TOK = d.access_token;
-    try { localStorage.setItem(SK, JSON.stringify({ access_token: d.access_token, refresh_token: d.refresh_token, user: d.user })); } catch (e) {}
+  function enter() {
     $("gate").className = "gate hide";
     $("app").className = "ctl";
     $("nav").className = "nav";
-    return load();
   }
 
-  function isAdminSession(tok, uid) {
-    return api("/rest/v1/profiles?select=id,role&id=eq." + encodeURIComponent(uid), { tok: tok }).then(function (rows) {
-      var r = rows && rows[0];
-      if (!r || r.role !== "admin") throw new Error("notadmin");
-      return true;
+  function bind(code) {
+    var body = { p_label: deviceLabel() };
+    if (code) body.p_code = code;
+    return rpc("owner_bind", body).then(function (d) {
+      if (!d || !d.token) throw new Error("no token");
+      TOKEN = d.token; setTok(d.token);
+      return load();
     });
-  }
-
-  function withKey(k) {
-    return api("/rest/v1/rpc/owner_creds", { method: "POST", body: { p_key: k } }).then(function (c) {
-      if (!c || !c.email) throw new Error("badkey");
-      return signIn(c);
-    });
-  }
-
-  function direct() {
-    var pw = xorDecode(OWNER_BLOB);
-    if (!pw) throw new Error("nopass");
-    return signIn({ email: OWNER_EMAIL, password: pw });
-  }
-
-  function showGate(text) {
-    $("gate").className = "gate";
-    var b = $("gate").querySelector("b");
-    if (b && text) b.textContent = text;
-    $("app").className = "ctl hide";
-    $("nav").className = "nav hide";
-  }
-
-  function tryOpen(k) {
-    var chain = k ? withKey(k) : Promise.reject(new Error("nokey"));
-    return chain.catch(function () {
-      try { return direct(); } catch (e) { return Promise.reject(e); }
-    }).then(function (d) {
-      return isAdminSession(d.access_token, d.user.id).then(function () { return d; });
-    }).then(enter);
   }
 
   function bootstrap() {
-    var k = qs("k");
-    if (k) { try { localStorage.setItem(KK, k.replace(/\s/g, "").toUpperCase()); } catch (e) {} }
-    else { try { k = (localStorage.getItem(KK) || "").replace(/\s/g, "").toUpperCase(); } catch (e) { k = ""; } }
-
-    var sess = null;
-    try { sess = JSON.parse(localStorage.getItem(SK) || "null"); } catch (e) {}
-    if (sess && sess.access_token && sess.user) {
-      api("/rest/v1/profiles?select=id,role&id=eq." + encodeURIComponent(sess.user.id), { tok: sess.access_token }).then(function (rows) {
-        var r = rows && rows[0];
-        if (r && r.role === "admin") { TOK = sess.access_token; $("gate").className = "gate hide"; $("app").className = "ctl"; $("nav").className = "nav"; load(); return; }
-        throw new Error("notadmin");
-      }).catch(function () {
-        try { localStorage.removeItem(SK); } catch (e) {}
-        tryOpen(k).catch(function () { showGate("لوحة المالك"); });
-      });
-      return;
+    TOKEN = getTok();
+    if (TOKEN) {
+      return load().catch(function () { TOKEN = ""; setTok(""); start(); });
     }
-    tryOpen(k).catch(function () { showGate("لوحة المالك"); });
+    start();
+  }
+
+  function start() {
+    return rpc("owner_state", {}).then(function (d) {
+      BOUND = !!(d && d.bound);
+      var ever = !!(d && d.ever);
+      showGate(ever ? "locked" : "bind");
+    }).catch(function () { showGate("locked"); });
   }
 
   /* ---------- تحميل ---------- */
   function load() {
-    var jobs = {
-      companies: "/rest/v1/companies?select=id,name,city,phone,license,status,commission,created_at&order=created_at.desc",
-      programs: "/rest/v1/programs?select=id,title,city,country,days,price,status,review_status,company_id,created_at&order=created_at.desc&limit=200",
-      posts: "/rest/v1/company_posts?select=id,company_id,kind,title,body,images,offer_price,status,created_at&order=created_at.desc&limit=200",
-      listings: "/rest/v1/host_listings?select=id,title,kind,governorate,area,host_name,phone,price_per_night,status,created_at&order=created_at.desc&limit=200",
-      bookings: "/rest/v1/bookings?select=id,code,total,platform_amount,company_amount,status,created_at,program_title&order=created_at.desc&limit=200",
-      hostbookings: "/rest/v1/host_bookings?select=id,code,guest_name,nights,total,commission_due,commission_paid,status,created_at&order=created_at.desc&limit=200",
-      users: "/rest/v1/profiles?select=id,name,phone,role,created_at&order=created_at.desc&limit=300"
-    };
-    var keys = [], ps = [];
-    for (var kk in jobs) { if (jobs.hasOwnProperty(kk)) { keys.push(kk); ps.push(api(jobs[kk])); } }
-    return Promise.all(ps).then(function (res) {
-      for (var i = 0; i < keys.length; i++) DATA[keys[i]] = res[i] || [];
+    if (!TOKEN) { start(); return Promise.resolve(); }
+    return rpc("owner_api", { p_token: TOKEN, p_op: "data" }).then(function (d) {
+      if (!d) throw new Error("empty");
+      DATA = d;
+      enter();
       draw();
-    }).catch(function (e) { msg("مش قادر أجيب البيانات: " + (e.message || ""), "err"); });
+    }).catch(function (e) {
+      if (e && /denied/i.test(e.message || "")) {
+        TOKEN = ""; setTok("");
+        start();
+        return;
+      }
+      msg("مش قادر أجيب البيانات: " + (e.message || ""), "err");
+    });
   }
 
   /* ---------- رسم ---------- */
@@ -299,6 +289,18 @@ body{background:#0A1118}
     q += queueBlock("بوست مستني موافقة", po, "post");
     q += queueBlock("وحدة إيجار مستنية موافقة", pl, "listing");
     $("homeQueue").innerHTML = q || '<div class="empty">مفيش حاجة مستنية. تمام.</div>';
+
+    /* الأجهزة */
+    var dv = "";
+    var ds = DATA.devices || [];
+    for (var d0 = 0; d0 < ds.length; d0++) {
+      var dd = ds[d0];
+      var revoked = !!dd.revoked_at;
+      dv += '<div class="dev"><div><div class="dn">' + esc(dd.label || "جهاز") + (dd.current ? ' <span class="chip ok">الجهاز ده</span>' : (revoked ? ' <span class="chip bad">ملغي</span>' : '')) + '</div>'
+        + '<div class="ds">اتربط ' + dt(dd.created_at) + (dd.last_seen_at ? ' · آخر فتح ' + dt(dd.last_seen_at) : '') + '</div></div>'
+        + (revoked ? '' : '<button data-act="revoke" data-id="' + dd.id + '">إلغاء</button>') + '</div>';
+    }
+    $("devList").innerHTML = dv || '<div class="empty">مفيش أجهزة مربوطة.</div>';
 
     /* الشركات */
     var html = "";
@@ -440,10 +442,6 @@ body{background:#0A1118}
   }
 
   /* ---------- أفعال ---------- */
-  function patch(table, id, body) {
-    return api("/rest/v1/" + table + "?id=eq." + encodeURIComponent(id), { method: "PATCH", prefer: "return=minimal", body: body });
-  }
-
   document.addEventListener("click", function (ev) {
     var el = ev.target;
     while (el && el !== document.body && !el.getAttribute) el = el.parentNode;
@@ -457,20 +455,20 @@ body{background:#0A1118}
     ev.preventDefault();
     var id = el.getAttribute("data-id"), s = el.getAttribute("data-s");
     el.disabled = true; el.textContent = "…";
+
     var p;
-    if (act === "program") {
-      p = s === "ok"
-        ? patch("programs", id, { status: "active", review_status: "published" })
-        : patch("programs", id, { status: "rejected", review_status: "rejected" });
-    } else if (act === "company") {
-      p = patch("companies", id, { status: s });
-    } else if (act === "listing") {
-      p = patch("host_listings", id, { status: s });
+    if (act === "revoke") {
+      p = rpc("owner_api", { p_token: TOKEN, p_op: "revoke", p_payload: { id: id } }).then(function () {
+        msg("الجهاز اتلغى.", "ok");
+        var cur = (DATA.devices || []).filter(function (d) { return d.id === id && d.current; });
+        if (cur.length) { TOKEN = ""; setTok(""); return start(); }
+        return load();
+      });
     } else {
-      p = patch("company_posts", id, { status: s });
+      p = rpc("owner_api", { p_token: TOKEN, p_op: "decide", p_payload: { kind: act, id: id, status: s } })
+        .then(function () { msg("تم.", "ok"); return load(); });
     }
-    p.then(function () { msg("تم.", "ok"); return load(); })
-      .catch(function (e) { msg(e.message || "حصلت مشكلة.", "err"); el.disabled = false; el.textContent = "موافقة"; });
+    p.catch(function (e) { msg(e.message || "حصلت مشكلة.", "err"); el.disabled = false; el.textContent = "موافقة"; });
   });
 
   function paintTabs(t) {
@@ -486,20 +484,26 @@ body{background:#0A1118}
 
   $("rf").onclick = function () { msg("بنجيب الجديد…", "ok"); load(); };
 
-  if ($("pkBtn")) $("pkBtn").onclick = function () {
-    var v = ($("pk").value || "").replace(/\s/g, "").toUpperCase();
-    if (v.length < 4) { return; }
-    this.disabled = true;
-    tryOpen(v).catch(function () { showGate("الكود مش مظبوط — جرّب تاني"); })
-      .then(function () { $("pkBtn").disabled = false; });
+  $("bindBtn").onclick = function () {
+    var b = this; b.disabled = true; b.textContent = "بتم الربط…";
+    bind(null).catch(function () {
+      b.disabled = false; b.textContent = "اربط موبايلي كمالك";
+      $("gText").innerHTML = "الربط اتقفل — فيه جهاز مربوط بالفعل. استخدم الكود الاحتياطي تحت.";
+      $("gCodeWrap").className = "";
+    });
   };
 
-  if (!isPhone()) {
-    $("gate").className = "gate";
-    $("gate").innerHTML = "<b>افتحها من الموبايل</b>اللوحة معمولة للموبايل بس. افتح نفس اللينك من موبايلك.";
-  } else {
-    try { bootstrap(); } catch (e) { msg("حصلت مشكلة في التحميل.", "err"); }
-  }
+  $("pkBtn").onclick = function () {
+    var v = ($("pk").value || "").replace(/\s/g, "").toUpperCase();
+    if (v.length < 4) return;
+    var b = this; b.disabled = true; b.textContent = "…";
+    bind(v).catch(function () {
+      b.disabled = false; b.textContent = "ربط";
+      $("gText").innerHTML = "الكود مش مظبوط — جرّب تاني.";
+    });
+  };
+
+  try { bootstrap(); } catch (e) { showGate("locked"); }
 })();
 </script>
 </body>
