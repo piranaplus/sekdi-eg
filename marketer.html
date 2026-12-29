@@ -57,6 +57,8 @@
       <div class="code" id="code">—</div>
       <p class="sub" style="margin:8px 0 0" id="stateNote">—</p>
       <p class="sub" style="margin:4px 0 0" id="rateNote"></p>
+      <div class="f" style="margin-top:12px"><label>لينك الدعوة بتاعك</label><input id="refLink" readonly></div>
+      <button class="btn wide" id="copyRef" type="button">انسخ لينك الدعوة</button>
     </div>
     <div class="stats">
       <div class="stat"><b id="cnt">٠</b><span>حجوزات بكودك</span></div>
@@ -128,6 +130,11 @@
         $("code").textContent = me.code;
         $("stateNote").textContent = ST[me.status] || me.status || "";
         if ($("rateNote")) $("rateNote").textContent = "نسبتك: " + arNum(me.rate || 3) + "٪ من إجمالي كل حجز مؤكد، بتدفعها المنصة من نصيبها.";
+        if ($("refLink")) $("refLink").value = location.href.replace(/[^\/]*$/, "") + "programs.html?ref=" + encodeURIComponent(me.code);
+        if ($("copyRef")) $("copyRef").onclick = function () {
+          var el = $("refLink"); el.select();
+          try { document.execCommand("copy"); this.textContent = "اتنسخ ✓"; } catch (e) {}
+        };
         return loadStats();
       });
   }

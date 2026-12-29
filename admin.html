@@ -206,7 +206,7 @@
   /* ---------- تحميل البيانات ---------- */
   function getAll() {
     var q = [
-      ["companies", "/rest/v1/companies?select=id,name,city,license,phone,email,status,created_at,license_url,cr_url,tax_url&order=created_at.desc"],
+      ["companies", "/rest/v1/companies?select=id,name,city,license,phone,email,status,created_at,license_url,cr_url,tax_url,commission&order=created_at.desc"],
       ["programs", "/rest/v1/programs?select=id,title,city,days,status,company_id,created_at&order=created_at.desc"],
       ["services", "/rest/v1/services?select=id,title&limit=200"],
       ["service_requests", "/rest/v1/service_requests?select=id,name,phone,service_id,notes,status,created_at&order=created_at.desc&limit=200"],
@@ -310,7 +310,10 @@
         + ' <span class="badge ' + (CO_CLS[c.status] || "wait") + '">' + esc(CO_LABEL[c.status] || c.status || "—") + '</span></div>'
         + '<div class="m">' + esc(c.city || "—") + " · ترخيص " + esc(c.license || "—") + " · " + day(c.created_at) + '</div>'
         + '<div class="m">' + esc(c.phone || "") + (c.email ? " · " + esc(c.email) : "") + '</div>'
+        + '<div class="m">عمولة المنصة: ' + arNum(Number(c.commission || 25)) + '٪ (مش بتظهر للشركة)</div>'
+        + '<div class="f" style="margin:6px 0"><label>تغيير نسبة الشركة (٪)</label><input id="cc_' + esc(c.id) + '" type="number" min="0" max="100" step="0.5" value="' + Number(c.commission || 25) + '"></div>'
         + '<div class="acts">'
+        + '<button class="go" data-cc="' + esc(c.id) + '">حفظ النسبة</button>'
         + (c.license_url ? '<a class="doc" href="' + esc(c.license_url) + '" target="_blank" rel="noopener">الترخيص</a>' : "")
         + (c.cr_url ? '<a class="doc" href="' + esc(c.cr_url) + '" target="_blank" rel="noopener">السجل التجاري</a>' : "")
         + (c.tax_url ? '<a class="doc" href="' + esc(c.tax_url) + '" target="_blank" rel="noopener">البطاقة الضريبية</a>' : "")
@@ -506,6 +509,18 @@
           patch("settings", "1", { platform_commission: val })
             .then(function () { return refresh(); })
             .then(function () { msg("تم حفظ نسبة عمولة المنصة.", "ok"); })
+            .catch(function (e) { msg(e.message || "حصلت مشكلة.", "err"); self.disabled = false; });
+          return;
+        }
+        var ccid = this.getAttribute("data-cc");
+        if (ccid) {
+          var el2 = document.getElementById("cc_" + ccid);
+          var v2 = el2 ? Number(String(el2.value).replace(/[^0-9.]/g, "")) : NaN;
+          if (!(v2 >= 0 && v2 <= 100)) { msg("اكتب نسبة من ٠ لـ ١٠٠.", "err"); return; }
+          self.disabled = true; clearMsg();
+          patch("companies", ccid, { commission: v2 })
+            .then(function () { return refresh(); })
+            .then(function () { msg("تم حفظ نسبة الشركة.", "ok"); })
             .catch(function (e) { msg(e.message || "حصلت مشكلة.", "err"); self.disabled = false; });
           return;
         }

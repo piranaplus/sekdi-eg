@@ -84,6 +84,14 @@ document.addEventListener("DOMContentLoaded", function () {
   var msg = document.getElementById("msg");
   var m = /[?&]id=([^&]+)/.exec(location.search);
   var id = m ? decodeURIComponent(m[1]) : "";
+  var REFKEY = "sekdi.ref.v1";
+  function refCode() {
+    try {
+      var q = location.search.match(/[?&]ref=([A-Za-z0-9_\-]+)/);
+      if (q) { var c = q[1].toUpperCase(); localStorage.setItem(REFKEY, c); return c; }
+      return localStorage.getItem(REFKEY) || null;
+    } catch (e) { return null; }
+  }
   var titleEl = document.getElementById("title"), metaEl = document.getElementById("meta"),
       detEl = document.getElementById("details"), datesEl = document.getElementById("dates");
 
@@ -182,7 +190,7 @@ document.addEventListener("DOMContentLoaded", function () {
         body: {
           p_program: id, p_name: (SESS.user.name || "عميل"), p_phone: (SESS.user.phone || ""),
           p_email: null, p_adults: adults, p_children: kids, p_date: date, p_notes: notes,
-          p_ref: null, p_pin: pin, p_addons: addons, p_gift: gift
+          p_ref: refCode(), p_pin: pin, p_addons: addons, p_gift: gift
         }
       }).then(function (b) {
         var code = (b && b.code) || "";
