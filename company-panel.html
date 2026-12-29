@@ -377,6 +377,7 @@
         + '<div class="m">' + arNum(b.adults || 0) + " فرد" + (b.children ? " + " + arNum(b.children) + " طفل" : "")
         + (b.travel_date ? " · سفر " + arNum(b.travel_date) : "") + " · كود " + esc(b.code || "") + '</div>'
         + '<div class="m">الإجمالي: ' + money(b.total) + " · صافيك: " + money(b.net) + '</div>'
+        + (b.gift_to ? '<div class="m">هدية لـ ' + esc(b.gift_to) + (b.gift_message ? " — «" + esc(b.gift_message) + "»" : "") + '</div>' : "")
         + '<div class="acts">'
         + (b.status === "new" ? '<button class="go" data-bk="' + esc(b.id) + '">أكّد الحجز</button>' : "")
         + '</div></div>';
@@ -430,7 +431,7 @@
 
   function loadBookings() {
     return api("/rest/v1/company_bookings?company_id=eq." + encodeURIComponent(CO.id)
-      + "&select=id,code,program_title,customer_name,phone,adults,children,travel_date,status,total,net,created_at&order=created_at.desc&limit=100")
+      + "&select=id,code,program_title,customer_name,phone,adults,children,travel_date,status,total,net,gift_to,gift_message,created_at&order=created_at.desc&limit=100")
       .then(function (rows) { BOOKS = rows || []; drawStats(); if (TAB === "bk") drawBookings(); if (TAB === "pf") drawProfit(); });
   }
 

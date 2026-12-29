@@ -40,6 +40,16 @@
       <div class="f"><label for="bkChild">عدد الأطفال</label><input id="bkChild" type="number" min="0" value="0"></div>
       <div class="f"><label for="bkDate">تاريخ السفر (اختياري)</label><input id="bkDate" type="date"></div>
       <div class="f"><label for="bkPin">الرقم السري بتاعك (٤ أرقام)</label><input id="bkPin" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+      <div class="f"><label for="bkTravelers">أسماء المسافرين (اختياري — للحجز الجماعي)</label><textarea id="bkTravelers" rows="2" placeholder="اسم في كل سطر"></textarea></div>
+      <div class="f">
+        <label style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)">
+          <input id="bkGift" type="checkbox" style="width:auto;margin:0"> الحجز ده هدية
+        </label>
+      </div>
+      <div id="giftBox" style="display:none">
+        <div class="f"><label for="bkGiftTo">اسم اللي هتوصله الهدية</label><input id="bkGiftTo" placeholder="اسم الشخص"></div>
+        <div class="f"><label for="bkGiftMsg">رسالة قصيرة مع الهدية</label><textarea id="bkGiftMsg" rows="2" placeholder="كل سنة وإنت طيب…"></textarea></div>
+      </div>
       <div class="f"><label for="bkNotes">ملاحظات (اختياري)</label><textarea id="bkNotes" rows="2"></textarea></div>
       <button class="btn wide" id="bkBtn" type="submit">احجز</button>
       <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">مفيش دفع على المنصة. الشركة بتأكد الحجز وتبعتلك بيانات التحويل.</p>
@@ -141,6 +151,10 @@ document.addEventListener("DOMContentLoaded", function () {
     var prev2 = prev && prev.previousElementSibling;
     if (prev2 && prev2.className === "sub") prev2.style.display = "none";
 
+    document.getElementById("bkGift").onchange = function () {
+      document.getElementById("giftBox").style.display = this.checked ? "" : "none";
+    };
+
     document.getElementById("bkf").addEventListener("submit", function (ev) {
       ev.preventDefault();
       var bmsg = document.getElementById("bkmsg");
@@ -149,7 +163,17 @@ document.addEventListener("DOMContentLoaded", function () {
       var date = document.getElementById("bkDate").value || null;
       var pin = (document.getElementById("bkPin").value || "").replace(/[^0-9]/g, "");
       var notes = document.getElementById("bkNotes").value.trim();
+      var travelers = (document.getElementById("bkTravelers").value || "").split("\n");
+      var names = [];
+      for (var ti = 0; ti < travelers.length; ti++) { var tv = travelers[ti].trim(); if (tv) names.push(tv); }
+      var gift = null;
+      if (document.getElementById("bkGift").checked) {
+        var gto = document.getElementById("bkGiftTo").value.trim();
+        if (gto.length < 2) { S.show(bmsg, "err", "اكتب اسم اللي هتوصله الهدية."); return; }
+        gift = { to: gto, message: document.getElementById("bkGiftMsg").value.trim() };
+      }
       if (pin.length !== 4) { S.show(bmsg, "err", "اكتب الرقم السري بتاعك (٤ أرقام)."); return; }
+      var addons = names.length ? [{ type: "travelers", names: names }] : [];
       var btn = document.getElementById("bkBtn");
       btn.disabled = true; btn.textContent = "بنحجز…";
       S.api("/rest/v1/rpc/request_booking", {
@@ -157,7 +181,7 @@ document.addEventListener("DOMContentLoaded", function () {
         body: {
           p_program: id, p_name: (SESS.user.name || "عميل"), p_phone: (SESS.user.phone || ""),
           p_email: null, p_adults: adults, p_children: kids, p_date: date, p_notes: notes,
-          p_ref: null, p_pin: pin
+          p_ref: null, p_pin: pin, p_addons: addons, p_gift: gift
         }
       }).then(function (b) {
         var code = (b && b.code) || "";
