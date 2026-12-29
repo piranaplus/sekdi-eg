@@ -214,6 +214,7 @@
       ["host_bookings", "/rest/v1/host_bookings?select=id,code,listing_id,guest_name,guest_phone,nights,months,check_in,total,commission_pct,commission_due,commission_paid,status,created_at&order=created_at.desc&limit=200"],
       ["listings", "/rest/v1/host_listings?select=id,title,kind,governorate,area,host_name,phone,price_per_night,max_guests,rent_mode,price_month,min_months,status,photos,id_doc_path,bill_doc_path,created_at&order=created_at.desc&limit=200"],
       ["settings", "/rest/v1/settings?select=id,platform_commission&limit=1"],
+      ["posts", "/rest/v1/company_posts?select=id,company_id,kind,title,body,images,offer_price,offer_until,status,created_at&order=created_at.desc&limit=200"],
       ["bookings", "/rest/v1/bookings?select=id,code,total,platform_amount,company_amount,marketer_code,marketer_cut,status,created_at&order=created_at.desc&limit=200"]
     ];
     return Promise.all(q.map(function (p) {
@@ -279,7 +280,7 @@
     var qN = countWhere(DATA.quotes, function (r) { return r.status !== "done" && r.status !== "replied"; });
     var hbP = countWhere(DATA.host_bookings, function (b) { return b.status === "new"; });
     var lsP = countWhere(DATA.listings, function (l) { return l.status === "pending"; });
-    var tabs = [["co", "الشركات", coP], ["pr", "البرامج", prP], ["ls", "الإيجارات", lsP], ["tr", "طلبات التدريب", trN],
+    var tabs = [["co", "الشركات", coP], ["pr", "البرامج", prP], ["ps", "البوستات", countWhere(DATA.posts || [], function (p) { return p.status === "pending"; })], ["ls", "الإيجارات", lsP], ["tr", "طلبات التدريب", trN],
                 ["qt", "عروض السعر", qN], ["hb", "الحجوزات", hbP], ["pay", "العمولات", 0]];
     var html = "";
     for (var i = 0; i < tabs.length; i++) {
@@ -296,8 +297,36 @@
 
   function emptyRow(t) { return '<div class="empty">' + esc(t) + '</div>'; }
 
-  function drawCompanies() {
+  var KIND_LABEL = { post: "بوست", offer: "عرض", photo: "صورة" };
+  var POST_LABEL = { pending: "مستني المراجعة", approved: "منشور", rejected: "مرفوض" };
+  var POST_CLS = { pending: "wait", approved: "ok", rejected: "bad" };
+
+  function drawPosts() {
+    var list = DATA.posts || [];
+    if (!list.length) return emptyRow("مفيش بوستات لسه.");
+    var pend = [], rest = [];
+    for (var i = 0; i < list.length; i++) (list[i].status === "pending" ? pend : rest).push(list[i]);
+    var all = pend.concat(rest);
     var html = "";
+    for (var k = 0; k < all.length; k++) {
+      var p = all[k];
+      var co = nameOf(DATA.companies, p.company_id, "name");
+      html += '<div class="item"><div class="t">' + esc(KIND_LABEL[p.kind] || "بوست")
+        + (p.title ? " · " + esc(p.title) : "") + ' <span class="badge ' + (POST_CLS[p.status] || "wait") + '">'
+        + esc(POST_LABEL[p.status] || p.status) + '</span></div>'
+        + '<div class="m">' + esc(co || "شركة") + " · " + day(p.created_at) + '</div>'
+        + (p.body ? '<div class="m">' + esc(p.body) + '</div>' : "")
+        + (p.offer_price ? '<div class="m">' + esc(p.offer_price) + (p.offer_until ? " · لحد " + day(p.offer_until) : "") + '</div>' : "")
+        + ((p.images && p.images.length) ? '<div class="acts"><a class="doc" href="' + esc(p.images[0]) + '" target="_blank" rel="noopener">صورة البوست</a></div>' : "")
+        + '<div class="acts">'
+        + (p.status !== "approved" ? '<button class="go" data-t="company_posts" data-id="' + esc(p.id) + '" data-s="approved">موافقة ونشر</button>' : "")
+        + (p.status !== "rejected" ? '<button class="no" data-t="company_posts" data-id="' + esc(p.id) + '" data-s="rejected">رفض</button>' : "")
+        + '</div></div>';
+    }
+    return html;
+  }
+
+  function drawCompanies() {    var html = "";
     var pend = [], rest = [];
     for (var i = 0; i < DATA.companies.length; i++) {
       (DATA.companies[i].status === "pending" ? pend : rest).push(DATA.companies[i]);
@@ -490,6 +519,7 @@
     var html = "";
     if (TAB === "co") html = drawCompanies();
     else if (TAB === "pr") html = drawPrograms();
+    else if (TAB === "ps") html = drawPosts();
     else if (TAB === "ls") html = drawListings();
     else if (TAB === "tr") html = drawTraining();
     else if (TAB === "qt") html = drawQuotes();

@@ -78,6 +78,15 @@
   </div>
 </section>
 
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <h2>آخر ما نشرته الشركات</h2>
+    <p class="sub">بوستات وعروض من الشركات المرخّصة على سيكدي.</p>
+    <div id="feedMsg" class="note">بنحمّل آخر البوستات…</div>
+    <div id="feed" class="grid"></div>
+  </div>
+</section>
+
 <section class="sec trust">
   <div class="wrap in">
     <span><b>شركات مرخّصة</b> · بترفع السجل التجاري والترخيص</span>
@@ -121,6 +130,31 @@ document.addEventListener("DOMContentLoaded", function () {
   } catch (e) {
     if (msg) { msg.className = "err"; msg.innerHTML = "مش قادرين نحمّل البرامج دلوقتي."; }
   }
+});
+</script>
+<script defer>
+document.addEventListener("DOMContentLoaded", function () {
+  var S = window.SEKDI;
+  var box = document.getElementById("feed");
+  var note = document.getElementById("feedMsg");
+  if (!S || !box) return;
+  try {
+    S.api("/rest/v1/public_company_posts?select=*&order=created_at.desc&limit=6").then(function (rows) {
+      rows = rows || [];
+      if (!rows.length) { if (note) note.textContent = "لسه مفيش بوستات منشورة."; return; }
+      if (note) note.style.display = "none";
+      var h = "";
+      for (var i = 0; i < rows.length; i++) {
+        var p = rows[i];
+        var img = (p.images && p.images[0]) ? '<img src="' + S.esc(p.images[0]) + '" alt="" style="width:100%;height:120px;object-fit:cover;border-radius:12px 12px 0 0">' : "";
+        h += '<a class="card" href="company.html?id=' + encodeURIComponent(p.company_id) + '" style="text-decoration:none;color:inherit">' + img
+          + '<div class="body"><h3>' + S.esc(p.title || (p.kind === "offer" ? "عرض من " : "بوست من ") + (p.company_name || "شركة")) + '</h3>'
+          + '<p>' + S.esc(String(p.body || "").slice(0, 90)) + '</p>'
+          + '<p style="margin-top:6px;color:var(--sand2);font-weight:800">' + S.esc(p.company_name || "") + (p.company_city ? " · " + S.esc(p.company_city) : "") + '</p></div></a>';
+      }
+      box.innerHTML = h;
+    }).catch(function () { if (note) note.textContent = "مش قادرين نحمّل البوستات دلوقتي."; });
+  } catch (e) {}
 });
 </script>
 </body>

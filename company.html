@@ -20,7 +20,46 @@
   </div>
 </header>
 
-<section class="sec">
+<section class="sec hide" id="coPage">
+  <div class="wrap">
+    <div id="cpCover" style="height:120px;border-radius:16px;background:linear-gradient(135deg,#12303d,#0b1a22);overflow:hidden"></div>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:10px;padding:0 8px">
+      <div id="cpLogo" style="width:76px;height:76px;border-radius:18px;background:#0b1a22;border:2px solid #16303c;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#e9c46a;overflow:hidden;flex:0 0 auto">س</div>
+      <div style="flex:1;min-width:0">
+        <h2 id="cpName" style="margin:0;font-size:20px">—</h2>
+        <div id="cpMeta" class="sub" style="margin:4px 0 0;font-size:12.5px">—</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;padding:12px 8px 0">
+      <button id="cpFollow" class="btn" type="button" style="padding:8px 18px;font-size:13px">متابعة</button>
+      <div id="cpFollowNote" class="sub" style="margin:0;font-size:12.5px"></div>
+    </div>
+    <p id="cpAbout" class="sub" style="margin:14px 0 0"></p>
+    <div class="stats" id="cpStats" style="display:flex;gap:10px;margin:14px 0"></div>
+  </div>
+
+  <div class="wrap" style="margin-top:18px">
+    <h3 class="h1" style="font-size:19px;margin:0 0 8px">عروض وخصومات</h3>
+    <div id="cpOffers"><div class="empty">مفيش عروض منشورة دلوقتي.</div></div>
+  </div>
+
+  <div class="wrap" style="margin-top:18px">
+    <h3 class="h1" style="font-size:19px;margin:0 0 8px">برامجه</h3>
+    <div id="cpPrograms"><div class="empty">مفيش برامج منشورة دلوقتي.</div></div>
+  </div>
+
+  <div class="wrap" style="margin-top:18px">
+    <h3 class="h1" style="font-size:19px;margin:0 0 8px">آخر البوستات</h3>
+    <div id="cpPosts"><div class="empty">مفيش بوستات منشورة دلوقتي.</div></div>
+  </div>
+
+  <div class="wrap" style="margin-top:18px">
+    <h3 class="h1" style="font-size:19px;margin:0 0 8px">صور من الشركة</h3>
+    <div id="cpGallery" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px"><div class="empty">مفيش صور لسه.</div></div>
+  </div>
+</section>
+
+<section class="sec" id="coJoin">
   <div class="wrap">
     <h2>سجّل شركتك</h2>
     <p class="sub">شركات السياحة المرخّصة بس. ارفع السجل التجاري والبطاقة الضريبية والترخيص، وإحنا نراجعهم قبل ما تنشر أي برنامج.</p>
@@ -62,6 +101,127 @@ document.addEventListener("DOMContentLoaded", function () {
   var S = window.SEKDI; if (!S) return;
   var msg = document.getElementById("msg");
   var form = document.getElementById("coForm");
+
+  /* ---------- الصفحة العامة للشركة ---------- */
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(+d); }); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function day(s) { if (!s) return ""; var p = String(s).slice(0, 10).split("-"); return p.length === 3 ? ar(p[2] + "-" + p[1] + "-" + p[0]) : ar(s); }
+
+  var CID = (location.search.match(/[?&]id=([^&]+)/) || [])[1];
+  if (CID) renderCompany(decodeURIComponent(CID));
+
+  function renderCompany(cid) {
+    var join = document.getElementById("coJoin");
+    if (join) join.className = "sec hide";
+    document.getElementById("coPage").className = "sec";
+    S.api("/rest/v1/public_companies?select=*&id=eq." + encodeURIComponent(cid)).then(function (rows) {
+      var c = rows && rows[0];
+      if (!c) {
+        document.getElementById("cpName").textContent = "الشركة مش موجودة";
+        document.getElementById("cpAbout").textContent = "يمكن اللينك قديم أو الشركة مش منشورة.";
+        return;
+      }
+      document.title = (c.name || "شركة") + " — سيكدي";
+      document.getElementById("cpName").textContent = c.name || "شركة";
+      var bits = [];
+      if (c.city) bits.push(c.city);
+      if (c.license) bits.push("ترخيص " + c.license);
+      if (c.founded_year) bits.push("من " + ar(c.founded_year));
+      document.getElementById("cpMeta").textContent = bits.join(" · ");
+      document.getElementById("cpAbout").textContent = c.about || "شركة سياحة مرخّصة على سيكدي.";
+      if (c.logo_url) document.getElementById("cpLogo").innerHTML = '<img src="' + esc(c.logo_url) + '" alt="" style="width:100%;height:100%;object-fit:cover">';
+      if (c.cover_url) document.getElementById("cpCover").style.background = "url(" + c.cover_url + ") center/cover";
+      var fnote = document.getElementById("cpFollowNote");
+      if (fnote) fnote.textContent = ar(c.followers || 0) + " متابع";
+      var fb = document.getElementById("cpFollow");
+      if (fb) {
+        fb.onclick = function () {
+          var s = S.sess();
+          if (!s || !s.user) { location.href = "login.html"; return; }
+          var h = { apikey: S.CFG.key, "Content-Type": "application/json", Authorization: "Bearer " + (s.access_token || S.CFG.key) };
+          fetch(S.CFG.url + "/rest/v1/company_followers", { method: "POST", headers: h, body: JSON.stringify({ company_id: c.id, user_id: s.user.id }) })
+            .then(function (r) {
+              if (!r.ok && r.status !== 409) throw new Error("مش قادر أتابع دلوقتي.");
+              fb.textContent = "بتتابع ✓";
+              fb.disabled = true;
+              S.api("/rest/v1/public_companies?select=followers&id=eq." + encodeURIComponent(c.id)).then(function (r2) {
+                if (r2 && r2[0] && fnote) fnote.textContent = ar(r2[0].followers || 0) + " متابع";
+              });
+            })
+            .catch(function () { if (fnote) fnote.textContent = "مش قادر أتابع دلوقتي — جرّب تاني."; });
+        };
+      }
+    });
+
+    S.api("/rest/v1/public_programs?select=id,title,city,days,images&company_id=eq." + encodeURIComponent(cid) + "&limit=24").then(function (rows) {
+      var el = document.getElementById("cpPrograms");
+      if (!rows || !rows.length) return;
+      var h = "";
+      for (var i = 0; i < rows.length; i++) {
+        var p = rows[i], img = (p.images && p.images[0]) ? '<div style="height:110px;background:url(' + esc(p.images[0]) + ') center/cover"></div>' : "";
+        h += '<a class="pr" href="program.html?id=' + encodeURIComponent(p.id) + '" style="display:block;margin-bottom:10px;text-decoration:none;color:inherit">'
+          + img + '<div style="padding:10px"><b>' + esc(p.title || "برنامج") + '</b>'
+          + '<div class="sub" style="margin:4px 0 0">' + esc(p.city || "") + (p.days ? " · " + ar(p.days) + " يوم" : "") + '</div>'
+          + '<div class="sub" style="margin:2px 0 0">اطلب عرض سعر</div></div></a>';
+      }
+      el.innerHTML = h;
+    });
+
+    S.api("/rest/v1/public_company_posts?select=*&company_id=eq." + encodeURIComponent(cid) + "&order=created_at.desc&limit=30").then(function (rows) {
+      rows = rows || [];
+      var posts = [], offers = [], gallery = [], i, j, p;
+      for (i = 0; i < rows.length; i++) {
+        p = rows[i];
+        if (p.kind === "offer") offers.push(p);
+        else if (p.kind === "photo") gallery.push(p);
+        else posts.push(p);
+        for (j = 0; j < (p.images || []).length; j++) gallery.push({ images: [p.images[j]], title: p.title, body: "" });
+      }
+      var st = document.getElementById("cpStats");
+      st.innerHTML = '<div class="stat" style="flex:1"><b>' + ar(posts.length + offers.length) + '</b><span>بوست</span></div>'
+        + '<div class="stat" style="flex:1"><b>' + ar(offers.length) + '</b><span>عرض</span></div>'
+        + '<div class="stat" style="flex:1"><b>' + ar(gallery.length) + '</b><span>صورة</span></div>';
+
+      var po = document.getElementById("cpOffers");
+      if (offers.length) {
+        var ho = "";
+        for (i = 0; i < offers.length; i++) {
+          p = offers[i];
+          ho += '<div class="panel" style="margin-bottom:10px"><b>' + esc(p.title || "عرض") + '</b>'
+            + (p.body ? '<p class="sub" style="margin:6px 0 0">' + esc(p.body) + '</p>' : "")
+            + (p.offer_price ? '<div class="sub" style="margin:6px 0 0">' + esc(p.offer_price) + '</div>' : "")
+            + (p.offer_until ? '<div class="sub" style="margin:2px 0 0">ساري لحد ' + day(p.offer_until) + '</div>' : "") + '</div>';
+        }
+        po.innerHTML = ho;
+      }
+
+      var ps = document.getElementById("cpPosts");
+      if (posts.length) {
+        var hp = "";
+        for (i = 0; i < posts.length; i++) {
+          p = posts[i];
+          hp += '<div class="panel" style="margin-bottom:10px"><b>' + esc(p.title || "") + '</b>'
+            + (p.body ? '<p class="sub" style="margin:6px 0 0">' + esc(p.body) + '</p>' : "")
+            + ((p.price_text || p.offer_price) ? '<div style="margin:8px 0 0;font-weight:900;color:#e9c46a">' + esc(p.price_text || p.offer_price) + '</div>' : "");
+          for (j = 0; j < (p.images || []).length; j++) hp += '<img src="' + esc(p.images[j]) + '" alt="" style="width:100%;border-radius:12px;margin-top:8px">';
+          if (p.program_id) hp += '<a class="btn wide" href="program.html?id=' + encodeURIComponent(p.program_id) + '" style="margin-top:10px;display:block;text-align:center">احجز</a>';
+          hp += '<div class="sub" style="margin:8px 0 0;font-size:12px">' + day(p.created_at) + '</div></div>';
+        }
+        ps.innerHTML = hp;
+      }
+
+      var gl = document.getElementById("cpGallery");
+      if (gallery.length) {
+        var hg = "";
+        for (i = 0; i < gallery.length; i++) {
+          var src = (gallery[i].images || [])[0];
+          if (!src) continue;
+          hg += '<img src="' + esc(src) + '" alt="" style="width:100%;height:110px;object-fit:cover;border-radius:12px">';
+        }
+        if (hg) gl.innerHTML = hg;
+      }
+    });
+  }
 
   function up(bucket, path, file) {
     var s = S.sess();
