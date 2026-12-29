@@ -378,10 +378,11 @@
         + '<div class="m">' + arNum(b.adults || 0) + " فرد" + (b.children ? " + " + arNum(b.children) + " طفل" : "")
         + (b.travel_date ? " · سفر " + arNum(b.travel_date) : "") + " · كود " + esc(b.code || "") + '</div>'
         + '<div class="m">الإجمالي: ' + money(b.total) + " · صافيك: " + money(b.net) + '</div>'
+        + '<div class="m" style="font-size:12px;opacity:.75">العميل بيشوف الإجمالي بس — عمولة المنصة ونصيبنا مش بيظهروا له.</div>'
         + (b.gift_to ? '<div class="m">هدية لـ ' + esc(b.gift_to) + (b.gift_message ? " — «" + esc(b.gift_message) + "»" : "") + '</div>' : "")
         + (b.receipt_url ? '<div class="acts"><button class="go" data-rc="' + esc(b.receipt_url) + '">صورة التحويل</button></div>' : "")
         + '<div class="acts">'
-        + (b.status === "new" ? '<button class="go" data-bk="' + esc(b.id) + '">أكّد الحجز</button>' : "")
+        + (b.status === "new" ? '<div class="f" style="margin:8px 0"><label>السعر المتفق عليه (جنيه)</label><input id="bp_' + esc(b.id) + '" type="number" min="0" inputmode="numeric" placeholder="المبلغ اللي اتفقت عليه مع العميل"></div><button class="go" data-bk="' + esc(b.id) + '">حدّد السعر وأكّد</button>' : "")
         + '</div></div>';
     }
     list.innerHTML = html;
@@ -407,12 +408,15 @@
         }
         var id = this.getAttribute("data-bk"), self = this;
         if (!id) return;
+        var amtEl = document.getElementById("bp_" + id);
+        var amt = amtEl ? Number(String(amtEl.value).replace(/[^0-9.]/g, "")) : 0;
+        if (!amt || amt < 1) { msg("اكتب السعر المتفق عليه الأول.", "err"); return; }
         self.disabled = true; clearMsg();
         api("/rest/v1/bookings?id=eq." + encodeURIComponent(id), {
           method: "PATCH", prefer: "return=minimal",
-          body: JSON.stringify({ status: "confirmed", confirmed_at: new Date().toISOString() })
+          body: JSON.stringify({ status: "confirmed", total: amt, quoted_at: new Date().toISOString(), confirmed_at: new Date().toISOString() })
         }).then(function () { return loadBookings(); })
-          .then(function () { msg("تم تأكيد الحجز.", "ok"); })
+          .then(function () { msg("تم تأكيد الحجز بالسعر ده.", "ok"); })
           .catch(function (e) { msg(e.message, "err"); self.disabled = false; });
       };
     }

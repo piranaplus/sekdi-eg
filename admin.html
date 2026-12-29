@@ -213,6 +213,7 @@
       ["quotes", "/rest/v1/quote_requests?select=id,code,name,phone,program_title,adults,children,travel_date,notes,status,created_at&order=created_at.desc&limit=200"],
       ["host_bookings", "/rest/v1/host_bookings?select=id,code,listing_id,guest_name,guest_phone,nights,months,check_in,total,commission_pct,commission_due,commission_paid,status,created_at&order=created_at.desc&limit=200"],
       ["listings", "/rest/v1/host_listings?select=id,title,kind,governorate,area,host_name,phone,price_per_night,max_guests,rent_mode,price_month,min_months,status,photos,id_doc_path,bill_doc_path,created_at&order=created_at.desc&limit=200"],
+      ["settings", "/rest/v1/settings?select=id,platform_commission&limit=1"],
       ["bookings", "/rest/v1/bookings?select=id,code,total,platform_amount,company_amount,marketer_code,marketer_cut,status,created_at&order=created_at.desc&limit=200"]
     ];
     return Promise.all(q.map(function (p) {
@@ -437,7 +438,12 @@
       if (b.commission_paid) { found.paid += v; totalPaid += v; } else { found.due += v; totalDue += v; }
       found.n++;
     }
-    var html = '<div class="item"><div class="t">إجمالي مستحق: ' + money(totalDue) + '</div>'
+    var pc = (DATA.settings && DATA.settings[0]) ? Number(DATA.settings[0].platform_commission || 0) : 0;
+    var html = '<div class="item"><div class="t">عمولة المنصة: ' + arNum(pc) + '٪</div>'
+      + '<div class="m">بتتحدد هنا بس — مش بتظهر للعميل ولا للشركة. الافتراضي ٠٪.</div>'
+      + '<div class="f" style="margin:8px 0"><label>النسبة (٪)</label><input id="pcRate" type="number" min="0" max="100" step="0.5" value="' + pc + '"></div>'
+      + '<button class="go" data-pc="1">حفظ النسبة</button></div>'
+      + '<div class="item"><div class="t">إجمالي مستحق: ' + money(totalDue) + '</div>'
       + '<div class="m">اتحصّل قبل كده: ' + money(totalPaid) + '</div></div>';
     if (!rows.length) { html += emptyRow("مفيش عمولات على حجوزات مؤكدة لسه."); }
     for (var k = 0; k < rows.length; k++) {
@@ -460,6 +466,20 @@
       html += '<div class="item"><div class="t">' + esc(mk[q2].code) + '</div>'
         + '<div class="m">حجوزات: ' + arNum(mk[q2].n) + ' · مستحق: ' + money(mk[q2].due) + '</div></div>';
     }
+    var bkHtml = '';
+    for (var z = 0; z < DATA.bookings.length; z++) {
+      var bk = DATA.bookings[z], bt = Number(bk.total || 0);
+      if (!bt) continue;
+      var fe = Number(bk.platform_amount || 0), cut2 = Number(bk.marketer_cut || 0);
+      var coShare = Number(bk.company_amount || (bt - fe));
+      bkHtml += '<div class="item"><div class="t">' + esc(bk.code || "") + ' · ' + money(bt) + '</div>'
+        + '<div class="m">عمولة المنصة: ' + money(fe) + ' · مكافأة مسوّق: ' + money(cut2)
+        + ' · صافي المنصة: ' + money(fe - cut2) + ' · نصيب الشركة: ' + money(coShare) + '</div></div>';
+    }
+    if (bkHtml) {
+      html += '<div class="item"><div class="t">تقسيم مبالغ الحجوزات</div>'
+        + '<div class="m">ده بيظهر للمالك بس. العميل بيشوف الإجمالي، والشركة بتشوف نصيبها.</div></div>' + bkHtml;
+    }
     return html;
   }
 
@@ -476,13 +496,25 @@
     var bs = $("list").getElementsByTagName("button");
     for (var i = 0; i < bs.length; i++) {
       bs[i].onclick = function () {
+        var pcv = this.getAttribute("data-pc");
+        var self = this;
+        if (pcv) {
+          var el = document.getElementById("pcRate");
+          var val = el ? Number(String(el.value).replace(/[^0-9.]/g, "")) : NaN;
+          if (!(val >= 0 && val <= 100)) { msg("اكتب نسبة من ٠ لـ ١٠٠.", "err"); return; }
+          self.disabled = true; clearMsg();
+          patch("settings", "1", { platform_commission: val })
+            .then(function () { return refresh(); })
+            .then(function () { msg("تم حفظ نسبة عمولة المنصة.", "ok"); })
+            .catch(function (e) { msg(e.message || "حصلت مشكلة.", "err"); self.disabled = false; });
+          return;
+        }
         var t = this.getAttribute("data-t");
         if (!t) return;
         var id = this.getAttribute("data-id");
-        var self = this;
+        var p;
         self.disabled = true;
         clearMsg();
-        var p;
         if (this.getAttribute("data-paid")) {
           p = patch("host_bookings", id, { commission_paid: true, paid_at: new Date().toISOString() });
         } else if (t === "programs") {
