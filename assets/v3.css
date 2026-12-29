@@ -1,0 +1,94 @@
+/* ================= SEKDI v3 — design layer ================= */
+:root{
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s7:32px;--s8:40px;
+  --r1:10px;--r2:14px;--r3:18px;--r4:24px;--rpill:999px;
+  --sh1:0 1px 2px rgba(0,0,0,.35);--sh2:0 6px 18px rgba(0,0,0,.38);--sh3:0 14px 40px rgba(0,0,0,.48);
+  --f1:12.5px;--f2:13.5px;--f3:15px;--f4:17px;--f5:20px;--f6:26px;--f7:32px;
+  --ring:0 0 0 3px rgba(201,162,39,.35);
+  --ease:cubic-bezier(.2,.7,.3,1);
+  --ico-home:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 10.5 12 3l9 7.5'/><path d='M5 9.5V21h14V9.5'/></svg>");
+  --ico-compass:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='m15.5 8.5-2 5-5 2 2-5z'/></svg>");
+  --ico-pin:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z'/><circle cx='12' cy='10' r='2.6'/></svg>");
+  --ico-user:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='4'/><path d='M4.5 21c1.4-4 4.2-6 7.5-6s6.1 2 7.5 6'/></svg>");
+  --ico-briefcase:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='7' width='18' height='13' rx='2.5'/><path d='M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7'/></svg>");
+  --ico-spark:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.8 2.8M14.9 14.9l2.8 2.8M17.7 6.3l-2.8 2.8M9.1 14.9l-2.8 2.8'/></svg>");
+  --ico-info:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 11v5M12 8h.01'/></svg>");
+  --ico-clock:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/></svg>");
+  --ico-alert:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3 2.5 20h19z'/><path d='M12 9v5M12 17h.01'/></svg>");
+  --ico-check:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='m4.5 12.5 5 5L20 6.5'/></svg>");
+  --ico-card:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='2.5' y='5' width='19' height='14' rx='2.5'/><path d='M2.5 10h19'/></svg>");
+}
+body{-webkit-font-smoothing:antialiased}
+h1,h2,h3{letter-spacing:-.2px}
+
+/* icon helper: inline SVG masks, no external file, no script */
+.i{display:inline-block;width:18px;height:18px;vertical-align:-3px;background:currentColor;
+  -webkit-mask:var(--ico-info) center/contain no-repeat;mask:var(--ico-info) center/contain no-repeat}
+.i.lg{width:22px;height:22px;vertical-align:-5px}
+.i.sm{width:15px;height:15px;vertical-align:-2px}
+
+/* buttons: hover / focus / disabled */
+.btn{transition:transform .16s var(--ease),box-shadow .16s var(--ease),opacity .16s var(--ease);box-shadow:var(--sh1)}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--sh2)}
+.btn:active{transform:translateY(0);box-shadow:var(--sh1)}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:none;box-shadow:var(--ring)}
+.btn[disabled],.btn:disabled,button[disabled]{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost:hover{background:rgba(255,255,255,.06)}
+.btn.sm{padding:9px 14px;font-size:14px;border-radius:var(--r1)}
+
+/* inputs */
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sand);box-shadow:var(--ring)}
+
+/* unified cards */
+.card,.pr,.item,.off,.post,.stat,.panel,.bal{
+  border-radius:var(--r3);border:1px solid var(--line);box-shadow:var(--sh1);
+  transition:transform .18s var(--ease),box-shadow .18s var(--ease),border-color .18s var(--ease)
+}
+.card:hover,.pr:hover,.item:hover,.off:hover,.post:hover{transform:translateY(-2px);box-shadow:var(--sh2);border-color:rgba(201,162,39,.35)}
+.card img,.card .ph{aspect-ratio:16/10;width:100%;object-fit:cover;display:block}
+.card .body{padding:var(--s4)}
+.card h3,.pr b,.item .t,.off .t{line-height:1.5}
+.card p,.pr .m,.item .m,.off .m{line-height:1.75}
+
+/* empty / loading states */
+.empty,.loading{display:flex;align-items:center;gap:10px;justify-content:center;text-align:center;
+  color:var(--muted);font-size:var(--f2);line-height:1.8;border:1px dashed rgba(255,255,255,.16);
+  border-radius:var(--r3);padding:var(--s5) var(--s4);margin:var(--s2) 0}
+.empty::before,.loading::before{content:"";width:20px;height:20px;flex:0 0 20px;background:currentColor;opacity:.85;
+  -webkit-mask:var(--ico-info) center/contain no-repeat;mask:var(--ico-info) center/contain no-repeat}
+.loading::before{-webkit-mask:var(--ico-clock) center/contain no-repeat;mask:var(--ico-clock) center/contain no-repeat}
+.err::before{content:"";display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-inline-end:6px;background:currentColor;
+  -webkit-mask:var(--ico-alert) center/contain no-repeat;mask:var(--ico-alert) center/contain no-repeat}
+.ok::before{content:"";display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-inline-end:6px;background:currentColor;
+  -webkit-mask:var(--ico-check) center/contain no-repeat;mask:var(--ico-check) center/contain no-repeat}
+
+/* badges */
+.badge,.kick{border-radius:var(--rpill);letter-spacing:.1px}
+
+/* nav icons (no markup change) */
+.nav a[href="index.html"]::before,.nav a[href^="programs"]::before,.nav a[href^="destinations"]::before,
+.nav a[href^="account"]::before,.nav a[href^="login"]::before,.nav a.cta::before,.nav a[href="solutions.html"]::before{
+  content:"";display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-inline-end:5px;background:currentColor;
+  -webkit-mask:var(--ico-info) center/contain no-repeat;mask:var(--ico-info) center/contain no-repeat}
+.nav a[href="index.html"]::before{-webkit-mask:var(--ico-home) center/contain no-repeat;mask:var(--ico-home) center/contain no-repeat}
+.nav a[href^="programs"]::before{-webkit-mask:var(--ico-compass) center/contain no-repeat;mask:var(--ico-compass) center/contain no-repeat}
+.nav a[href^="destinations"]::before{-webkit-mask:var(--ico-pin) center/contain no-repeat;mask:var(--ico-pin) center/contain no-repeat}
+.nav a[href^="account"]::before,.nav a[href^="login"]::before{-webkit-mask:var(--ico-user) center/contain no-repeat;mask:var(--ico-user) center/contain no-repeat}
+.nav a.cta::before{-webkit-mask:var(--ico-briefcase) center/contain no-repeat;mask:var(--ico-briefcase) center/contain no-repeat}
+.nav a[href="solutions.html"]::before{-webkit-mask:var(--ico-spark) center/contain no-repeat;mask:var(--ico-spark) center/contain no-repeat}
+
+/* rhythm */
+section.panel,main section{margin-bottom:var(--s4)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* mobile nav fit: keep the bar on one line at 412px */
+@media (max-width:640px){
+  .top .in{gap:8px;padding:9px 12px}
+  .nav{gap:10px;font-size:12.5px;min-width:0}
+  .nav a[href="solutions.html"],.nav a[href^="destinations"]{display:none}
+  .nav a::before{width:14px;height:14px;margin-inline-end:4px;vertical-align:-2px}
+  .nav a.cta{padding:7px 10px;font-size:12px}
+  .nav a.cta::before{display:none}
+  .logo .nm{font-size:15px}
+}
