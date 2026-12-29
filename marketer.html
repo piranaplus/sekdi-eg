@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المسوّقين — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.mk{max-width:640px;margin:0 auto;padding:18px 16px 44px}
+.h1{font-size:26px;font-weight:900;margin:8px 0 6px}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 16px;line-height:1.85}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.panel h2{font-size:17px;margin:0 0 10px}
+.f{margin:0 0 12px}
+.f label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:700}
+.f input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)}
+.msg{display:none;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px;font-weight:700}
+.msg.ok{display:block;background:rgba(95,208,188,.12);color:#5FD0BC;border:1px solid rgba(95,208,188,.35)}
+.msg.err{display:block;background:rgba(255,138,122,.12);color:#FF9A8C;border:1px solid rgba(255,138,122,.35)}
+.code{direction:ltr;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;letter-spacing:2px;font-weight:800;background:#050B0F;color:var(--sand2);border-radius:12px;padding:14px 10px;margin:8px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:900;color:var(--sand2)}
+.stat span{font-size:12.5px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border-bottom:0}
+.row .d{color:var(--muted);font-size:12.5px}
+.empty{color:var(--muted);font-size:13.5px;padding:8px 0}
+.warn{background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.35);border-radius:10px;padding:10px 12px;font-size:13.5px;color:#E4C25B}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></div>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="programs.html">البرامج</a><a href="account.html">حسابي</a></nav>
+</div></header>
+
+<main class="mk">
+  <h1 class="h1">المسوّقين</h1>
+  <p class="sub">عندك صحاب أو متابعين بيسافروا؟ خد كود خاص بيك، وكل حجز يتم بكودك بيتحسبلك عليه مكافأة. بتتابع كل حاجة من هنا.</p>
+
+  <div id="msg" class="msg"></div>
+
+  <section id="joinPanel" class="panel hide">
+    <h2>انضم كمسوّق</h2>
+    <div class="f"><label for="nm">الاسم</label><input id="nm" autocomplete="name"></div>
+    <div class="f"><label for="ph">الموبايل</label><input id="ph" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+    <button class="btn wide" id="join" type="button">فعّل حساب المسوّق</button>
+    <p class="warn" style="margin:12px 0 0">الكود بيتعمل تلقائيًا. المكافأة بتتحسب على الحجوزات المؤكدة بكودك بس، ومفيش أي فلوس بتتحول على المنصة.</p>
+  </section>
+
+  <section id="mePanel" class="hide">
+    <div class="panel">
+      <h2>كودك</h2>
+      <div class="code" id="code">—</div>
+      <p class="sub" style="margin:8px 0 0" id="stateNote">—</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="cnt">٠</b><span>حجوزات بكودك</span></div>
+      <div class="stat"><b id="earn">٠ جنيه</b><span>مكافآتك</span></div>
+    </div>
+    <section class="panel">
+      <h2>حجوزاتك</h2>
+      <div id="list"><div class="empty">لسه مفيش حجوزات بكودك.</div></div>
+    </section>
+  </section>
+
+  <section id="authPanel" class="panel">
+    <h2>محتاج تسجّل دخول</h2>
+    <p class="sub" style="margin:0 0 12px">سجّل دخول برقمك، وبعدها فعّل حساب المسوّق.</p>
+    <a class="btn" href="login.html">دخول</a>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap row">
+    <div>سيكدي SEKDI</div>
+    <div><a href="index.html">الرئيسية</a> · <a href="about.html">عن سيكدي</a></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var U = "https://sunwvwvazcouzorfzalq.supabase.co";
+  var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
+  var SKEY = "sekdi.sess.v1";
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+  function arNum(n) {
+    var d = "٠١٢٣٤٥٦٧٨٩", out = "", t = String(n == null ? "" : n);
+    for (var i = 0; i < t.length; i++) { var c = parseInt(t.charAt(i), 10); out += (isNaN(c) ? t.charAt(i) : d.charAt(c)); }
+    return out;
+  }
+  function money(n) { return arNum((Math.round(Number(n || 0) * 100) / 100).toFixed(2).replace(/\.00$/, "")) + " جنيه"; }
+  function day(s) {
+    if (!s) return "—";
+    var p = String(s).slice(0, 10).split("-");
+    return p.length === 3 ? arNum(p[2] + "-" + p[1] + "-" + p[0]) : arNum(s);
+  }
+  function msg(t, kind) { var m = $("msg"); m.className = "msg " + (kind || "err"); m.textContent = t; if (!t) m.className = "msg"; }
+  function show(id, on) { var e = $(id); if (e) e.className = on ? e.className.replace(/\bhide\b/g, "").trim() : (e.className + " hide").replace(/\s+/g, " "); }
+  function sess() { try { return JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { return null; } }
+  function hdrs() {
+    var s = sess();
+    return { apikey: K, "Content-Type": "application/json", Authorization: "Bearer " + (s && s.access_token ? s.access_token : K) };
+  }
+  var s = sess();
+  if (!s || !s.user || !s.user.id) { show("authPanel", true); return; }
+  show("authPanel", false);
+
+  var ST = { active: "حسابك شغال — أي حجز بكودك بيتحسبلك.", pending: "حسابك مستني المراجعة.", paused: "الحساب موقوف مؤقتًا." };
+
+  function loadMine() {
+    return fetch(U + "/rest/v1/marketers?user_id=eq." + encodeURIComponent(s.user.id) + "&select=id,code,rate,status&limit=1", { headers: hdrs() })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (!rows || !rows.length) { show("joinPanel", true); show("mePanel", false); return; }
+        var me = rows[0];
+        show("joinPanel", false); show("mePanel", true);
+        $("code").textContent = me.code;
+        $("stateNote").textContent = ST[me.status] || me.status || "";
+        return loadStats();
+      });
+  }
+
+  function loadStats() {
+    return fetch(U + "/rest/v1/rpc/marketer_stats", { method: "POST", headers: hdrs(), body: "{}" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        $("cnt").textContent = arNum(d.count || 0);
+        $("earn").textContent = money(d.earned || 0);
+        var rows = d.rows || [], html = "";
+        for (var i = 0; i < rows.length; i++) {
+          var x = rows[i];
+          html += '<div class="row"><div><b>' + esc(x.title || "برنامج") + '</b>'
+            + '<div class="d">' + esc(x.code || "") + " · " + day(x.date) + '</div></div>'
+            + '<div style="font-weight:900">' + money(x.cut || 0) + '</div></div>';
+        }
+        $("list").innerHTML = html || '<div class="empty">لسه مفيش حجوزات بكودك.</div>';
+      }, function () { return null; });
+  }
+
+  $("join").onclick = function () {
+    var nm = $("nm").value.trim(), ph = $("ph").value.replace(/[^0-9]/g, "");
+    if (nm.length < 3) { msg("اكتب اسمك.", "err"); return; }
+    if (ph.length < 10) { msg("اكتب رقم موبايل صحيح.", "err"); return; }
+    msg("");
+    var btn = this; btn.disabled = true;
+    var abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", code = "MK-";
+    for (var i = 0; i < 5; i++) code += abc.charAt(Math.floor(Math.random() * abc.length));
+    fetch(U + "/rest/v1/marketers", {
+      method: "POST", headers: hdrs(),
+      body: JSON.stringify({ user_id: s.user.id, name: nm, phone: ph, code: code, status: "active" })
+    }).then(function (r) {
+      if (!r.ok) throw new Error("مش قادر أفعّل حساب المسوّق دلوقتي.");
+      return loadMine();
+    }).then(function () { msg("تم. الكود بتاعك اتعمل والحساب شغال.", "ok"); })
+      .catch(function (e) { msg(e.message, "err"); })
+      .then(function () { btn.disabled = false; });
+  };
+
+  loadMine();
+})();
+</script>
+</body>
+</html>
