@@ -291,7 +291,19 @@ body{background:#0A1118}
       }
       sh += '</div>';
     }
-    $("stList").innerHTML = sh || '<div class="empty">مفيش وحدات مرفوعة لسه.</div>';
+    if (!sh) sh = '<div class="empty">مفيش وحدات مرفوعة لسه.</div>';
+    var hbk = DATA.hostbookings || [];
+    if (hbk.length) {
+      sh += '<h2 style="margin:16px 0 8px;font-size:15px">حجوزات الإيجار</h2>';
+      for (var hh = 0; hh < hbk.length; hh++) {
+        var b2 = hbk[hh];
+        var paid = b2.commission_paid ? ["ok", "العمولة اتحصّلت"] : ["wait", "عمولة مستنية"];
+        sh += '<div class="item"><div class="t">' + esc(b2.code || "") + '<span class="chip ' + paid[0] + '">' + paid[1] + '</span></div>'
+          + '<div class="s">' + esc(b2.guest_name || "") + ' · ' + ar(b2.nights || 0) + ' ليلة · ' + money(b2.total)
+          + ' · عمولة ' + money(b2.commission_due) + '</div></div>';
+      }
+    }
+    $("stList").innerHTML = sh;
 
     /* البوستات */
     var ph = "";
@@ -312,22 +324,34 @@ body{background:#0A1118}
     $("poList").innerHTML = ph || '<div class="empty">مفيش بوستات لسه.</div>';
 
     /* الفلوس */
+    var netCo = 0, hostDue = 0, hostPaid = 0;
+    for (var n1 = 0; n1 < (DATA.bookings || []).length; n1++) netCo += Number(DATA.bookings[n1].company_amount || 0);
+    for (var n2 = 0; n2 < (DATA.hostbookings || []).length; n2++) {
+      hostDue += Number(DATA.hostbookings[n2].commission_due || 0);
+      if (DATA.hostbookings[n2].commission_paid) hostPaid += Number(DATA.hostbookings[n2].commission_due || 0);
+    }
     var mh = '<div class="money"><div class="row"><span>إجمالي الحجوزات</span><b>' + money(rev) + '</b></div>'
-      + '<div class="row"><span>عمولة المنصة</span><b>' + money(comm) + '</b></div>'
-      + '<div class="row"><span>حجوزات شركات</span><b>' + ar((DATA.bookings || []).length) + '</b></div>'
-      + '<div class="row"><span>حجوزات إيجار</span><b>' + ar((DATA.hostbookings || []).length) + '</b></div></div>';
+      + '<div class="row"><span>عمولة المنصة (المستحقة)</span><b>' + money(comm) + '</b></div>'
+      + '<div class="row"><span>الصافي للشركات</span><b>' + money(netCo) + '</b></div>'
+      + '<div class="row"><span>عمولة إيجار اتحصّلت</span><b>' + money(hostPaid) + '</b></div>'
+      + '<div class="row"><span>عمولة إيجار لسه</span><b>' + money(hostDue - hostPaid) + '</b></div>'
+      + '<div class="row"><span>حجوزات شركات · إيجار</span><b>' + ar((DATA.bookings || []).length) + ' · ' + ar((DATA.hostbookings || []).length) + '</b></div></div>';
     var bh = DATA.bookings || [];
     if (bh.length) {
       mh += '<h2 style="margin-top:14px">حجوزات الشركات</h2>';
       for (var g = 0; g < bh.length; g++) {
-        mh += '<div class="row"><span>' + esc(bh[g].code || "") + ' · ' + esc(bh[g].program_title || "") + '</span><span>' + money(bh[g].total) + '</span></div>';
+        mh += '<div class="row"><span>' + esc(bh[g].code || "") + ' · ' + esc(bh[g].program_title || "")
+          + '<br><small style="color:var(--muted)">عمولة ' + money(bh[g].platform_amount) + ' · صافي ' + money(bh[g].company_amount) + '</small></span>'
+          + '<span>' + money(bh[g].total) + '</span></div>';
       }
     }
     var hb = DATA.hostbookings || [];
     if (hb.length) {
       mh += '<h2 style="margin-top:14px">حجوزات الإيجار</h2>';
       for (var h2 = 0; h2 < hb.length; h2++) {
-        mh += '<div class="row"><span>' + esc(hb[h2].code || "") + ' · ' + esc(hb[h2].guest_name || "") + '</span><span>' + money(hb[h2].total) + ' (عمولة ' + money(hb[h2].commission_due) + ')</span></div>';
+        mh += '<div class="row"><span>' + esc(hb[h2].code || "") + ' · ' + esc(hb[h2].guest_name || "")
+          + '<br><small style="color:var(--muted)">عمولة ' + money(hb[h2].commission_due) + (hb[h2].commission_paid ? " · اتحصّلت" : " · لسه") + '</small></span>'
+          + '<span>' + money(hb[h2].total) + '</span></div>';
       }
     }
     $("moList").innerHTML = mh;
