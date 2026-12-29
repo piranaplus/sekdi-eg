@@ -83,7 +83,18 @@
       <div id="shareBtns"></div>
     </div>
 
+    <div class="panel">
+      <h2>حفظ على الجهاز</h2>
+      <p class="sub" style="margin:0 0 10px">لو النت قطع وإنت مسافر، احفظ الرحلة على جهازك وتقدر تشوفها بدون نت.</p>
+      <div id="saveBtns"></div>
+    </div>
+
     <p><a href="account.html" style="color:var(--teal);font-weight:800">رجوع لحسابي</a></p>
+  </section>
+
+  <section id="savedPanel" class="panel hide">
+    <h2>رحلات محفوظة على جهازك</h2>
+    <div id="savedList"></div>
   </section>
 
   <noscript>
@@ -217,9 +228,57 @@
       }).catch(function (e) { msg(e.message, "err"); btn.disabled = false; });
     };
     box.appendChild(btn);
+    drawSave(b);
+  }
+
+  function drawSave(b) {
+    var box = $("saveBtns");
+    if (!box) return;
+    box.innerHTML = "";
+    var btn = document.createElement("button");
+    btn.className = "btn wide";
+    btn.textContent = "احفظ الرحلة على جهازي";
+    btn.onclick = function () {
+      var list = saved();
+      var item = {
+        code: b.code || CODE, title: b.program_title || "", company: b.company_name || "",
+        date: b.travel_date || "", adults: b.adults || 0, children: b.children || 0,
+        total: b.total || 0, status: b.status || "", at: new Date().toISOString()
+      };
+      var out = [], found = false;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].code === item.code) { out.push(item); found = true; } else out.push(list[i]);
+      }
+      if (!found) out.unshift(item);
+      try { localStorage.setItem(SAVED, JSON.stringify(out.slice(0, 10))); } catch (e) {}
+      msg("الرحلة اتحفظت على جهازك. هتلاقيها هنا حتى لو النت قطع.", "ok");
+      drawSaved();
+    };
+    box.appendChild(btn);
+  }
+
+  var SAVED = "sekdi.trips.v1";
+  function saved() {
+    try { return JSON.parse(localStorage.getItem(SAVED) || "[]") || []; } catch (e) { return []; }
+  }
+  function drawSaved() {
+    var list = saved();
+    if (!list.length) { show("savedPanel", false); return; }
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      html += '<div class="row" style="display:block"><b>' + esc(t.title || t.code) + '</b>'
+        + '<div style="font-size:13px;color:var(--muted);margin-top:4px">' + esc(t.company || "") + " · " + day(t.date)
+        + " · " + arNum(t.adults || 0) + " فرد" + (t.children ? " + " + arNum(t.children) + " طفل" : "")
+        + (t.total ? " · " + money(t.total) : "") + '</div>'
+        + '<div class="code" style="font-size:16px;margin-top:8px">' + esc(t.code) + '</div></div>';
+    }
+    $("savedList").innerHTML = html;
+    show("savedPanel", true);
   }
 
   $("f").onsubmit = function () { open(); return false; };
+  drawSaved();
   var m = /[?&]code=([^&]+)/.exec(location.search || "");
   if (m) { $("code").value = decodeURIComponent(m[1]); }
   var s = sess();

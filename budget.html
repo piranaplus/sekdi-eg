@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أداة الميزانية — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.bd{max-width:640px;margin:0 auto;padding:18px 16px 44px}
+.h1{font-size:26px;font-weight:900;margin:8px 0 6px}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 16px;line-height:1.85}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.panel h2{font-size:17px;margin:0 0 10px}
+.f{margin:0 0 12px}
+.f label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:700}
+.f input,.f select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.out{display:grid;gap:10px;margin:0 0 14px}
+.big{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.big b{display:block;font-size:26px;font-weight:900;color:var(--sand2)}
+.big span{font-size:13px;color:var(--muted)}
+.note{font-size:13.5px;line-height:1.9;color:var(--ink2);margin:0}
+.warn{background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.35);border-radius:10px;padding:10px 12px;font-size:13.5px;color:#E4C25B}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></div>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="programs.html">البرامج</a><a href="solutions.html">حلول</a></nav>
+</div></header>
+
+<main class="bd">
+  <h1 class="h1">أداة الميزانية</h1>
+  <p class="sub">اكتب اللي في إيدك، وإحنا نحسبلك الميزانية اليومية للفرد، ونبعت طلبك للشركات في الحدود دي. الأسعار بتاعت الشركات، إحنا بنساعدك تحدد رقمك إنت.</p>
+
+  <section class="panel">
+    <h2>أرقامك</h2>
+    <div class="f"><label for="total">إجمالي الميزانية (جنيه)</label><input id="total" type="number" min="0" inputmode="numeric" placeholder="مثال: 30000"></div>
+    <div class="grid2">
+      <div class="f"><label for="days">عدد الأيام</label><input id="days" type="number" min="1" value="5" inputmode="numeric"></div>
+      <div class="f"><label for="adults">عدد الأفراد</label><input id="adults" type="number" min="1" value="2" inputmode="numeric"></div>
+    </div>
+    <div class="f"><label for="kids">عدد الأطفال</label><input id="kids" type="number" min="0" value="0" inputmode="numeric"></div>
+    <div class="f"><label for="dest">الوجهة (اختياري)</label><input id="dest" placeholder="تركيا، أسوان، الساحل…"></div>
+  </section>
+
+  <div class="out" id="out"></div>
+
+  <section class="panel" id="tips">
+    <h2>نصايح سريعة</h2>
+    <p class="note" id="tipText">اكتب الميزانية وعدد الأيام، وهنقولك الميزانية اليومية للفرد، والحد اللي تحتاجه لكل ليلة إقامة.</p>
+  </section>
+
+  <section class="panel">
+    <h2>ابعتها للشركات</h2>
+    <p class="note" style="margin-bottom:12px">بنبعت طلبك بميزانيتك، والشركات المرخّصة تبعتلك عروضها في الحدود دي. مفيش دفع على المنصة.</p>
+    <a class="btn wide" id="go" href="solutions.html">ابعت طلب بعروض في حدود ميزانيتي</a>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap row">
+    <div>سيكدي SEKDI</div>
+    <div><a href="index.html">الرئيسية</a> · <a href="programs.html">البرامج</a> · <a href="about.html">عن سيكدي</a></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+  function arNum(n) {
+    var d = "٠١٢٣٤٥٦٧٨٩", out = "", t = String(n == null ? "" : n);
+    for (var i = 0; i < t.length; i++) { var c = parseInt(t.charAt(i), 10); out += (isNaN(c) ? t.charAt(i) : d.charAt(c)); }
+    return out;
+  }
+  function money(n) {
+    var v = Math.round(Number(n || 0));
+    return arNum(v.toLocaleString("en-US").replace(/,/g, "،")) + " جنيه";
+  }
+  function calc() {
+    var total = Number($("total").value || 0);
+    var days = Math.max(1, Number($("days").value || 1));
+    var adults = Math.max(1, Number($("adults").value || 1));
+    var kids = Math.max(0, Number($("kids").value || 0));
+    var pax = adults + kids * 0.5;
+    var out = $("out"), tips = $("tipText");
+    if (!(total > 0)) {
+      out.innerHTML = "";
+      tips.textContent = "اكتب الميزانية وعدد الأيام، وهنقولك الميزانية اليومية للفرد، والحد اللي تحتاجه لكل ليلة إقامة.";
+      return;
+    }
+    var perPerson = total / Math.max(1, pax);
+    var perDay = perPerson / days;
+    var perNight = perDay * 0.45;
+    var spend = perDay * 0.35;
+    out.innerHTML =
+      '<div class="big"><b>' + money(perPerson) + '</b><span>نصيب الفرد من الميزانية</span></div>'
+      + '<div class="big"><b>' + money(perDay) + '</b><span>الميزانية اليومية للفرد</span></div>'
+      + '<div class="big"><b>' + money(perNight) + '</b><span>الحد المناسب للإقامة في الليلة (تقديري)</span></div>'
+      + '<div class="big"><b>' + money(spend) + '</b><span>لليوم للأنشطة والأكل (تقديري)</span></div>';
+    tips.textContent = "التقسيم ده تقديري ومش سعر من سيكدي: حوالي ٤٥٪ للإقامة و٣٥٪ للأنشطة والأكل و٢٠٪ للانتقالات. السعر النهائي بتيجي به الشركة في عرضها، وإنت اللي تختار.";
+    var q = [];
+    if ($("dest").value.trim()) q.push("dest=" + encodeURIComponent($("dest").value.trim()));
+    q.push("budget=" + encodeURIComponent(String(Math.round(total))));
+    q.push("adults=" + encodeURIComponent(String(adults)));
+    q.push("kids=" + encodeURIComponent(String(kids)));
+    $("go").setAttribute("href", "solutions.html?" + q.join("&"));
+  }
+  ["total", "days", "adults", "kids", "dest"].forEach(function (id) {
+    var e = $(id);
+    e.oninput = calc;
+    e.onchange = calc;
+  });
+  calc();
+})();
+</script>
+</body>
+</html>

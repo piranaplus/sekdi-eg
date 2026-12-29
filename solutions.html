@@ -315,6 +315,17 @@
   }
 
   loadMine();
+
+  /* تعبئة مسبقة من أداة الميزانية */
+  (function () {
+    function q(name) { var m = new RegExp("[?&]" + name + "=([^&]*)").exec(location.search || ""); return m ? decodeURIComponent(m[1]) : ""; }
+    var d = q("dest"), b = q("budget"), a = q("adults"), k = q("kids");
+    if (d && $("sDest")) $("sDest").value = d;
+    if (b && $("sBudget")) $("sBudget").value = b;
+    if (a && $("sAdults")) $("sAdults").value = a;
+    if (k && $("sKids")) $("sKids").value = k;
+    if (d || b) { msg("جهزنا طلبك من أداة الميزانية — راجع الأرقام وكمّل اسمك ورقمك.", "ok"); }
+  })();
 })();
 </script>
 </body>
