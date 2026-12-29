@@ -57,7 +57,7 @@
       <div class="code" id="code">—</div>
       <p class="sub" style="margin:8px 0 0" id="stateNote">—</p>
       <p class="sub" style="margin:4px 0 0" id="rateNote"></p>
-      <div class="f" style="margin-top:12px"><label>لينك الدعوة بتاعك</label><input id="refLink" readonly></div>
+      <div class="f" style="margin-top:12px"><label>لينك الدعوة بتاعك</label><div id="refLink" dir="ltr" style="direction:ltr;text-align:left;background:#0b1a22;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12.5px;word-break:break-all"></div></div>
       <button class="btn wide" id="copyRef" type="button">انسخ لينك الدعوة</button>
     </div>
     <div class="stats">
@@ -130,10 +130,19 @@
         $("code").textContent = me.code;
         $("stateNote").textContent = ST[me.status] || me.status || "";
         if ($("rateNote")) $("rateNote").textContent = "نسبتك: " + arNum(me.rate || 3) + "٪ من إجمالي كل حجز مؤكد، بتدفعها المنصة من نصيبها.";
-        if ($("refLink")) $("refLink").value = location.href.replace(/[^\/]*$/, "") + "programs.html?ref=" + encodeURIComponent(me.code);
+        if ($("refLink")) {
+          var abs = location.protocol + "//" + location.host + location.pathname.replace(/[^\/]*$/, "") + "programs.html?ref=" + encodeURIComponent(me.code);
+          $("refLink").textContent = abs;
+        }
         if ($("copyRef")) $("copyRef").onclick = function () {
-          var el = $("refLink"); el.select();
-          try { document.execCommand("copy"); this.textContent = "اتنسخ ✓"; } catch (e) {}
+          var txt = $("refLink") ? $("refLink").textContent : "";
+          var ta = document.createElement("textarea");
+          ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          this.textContent = ok ? "اتنسخ ✓" : "مش قادر أنسخ — حدد اللينك بإيدك";
         };
         return loadStats();
       });
