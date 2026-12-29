@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>البرامج — سيكدي</title>
 <link rel="stylesheet" href="assets/site.css?v=2">
-<link rel="stylesheet" href="assets/v3.css?v=1">
+<link rel="stylesheet" href="assets/v3.css?v=2">
 </head>
 <body>
 
@@ -43,6 +43,12 @@
           <option value="hotel">فنادق</option>
         </select>
       </div>
+      <div class="f">
+        <label for="country">الدولة</label>
+        <select id="country" name="country">
+          <option value="">كل الدول (١٩٠)</option>
+        </select>
+      </div>
       <div class="f" style="flex:0 0 auto;align-self:flex-end">
         <button class="btn gold wide" type="submit">طبّق</button>
       </div>
@@ -60,6 +66,7 @@
   </div>
 </footer>
 
+<script src="assets/countries.js?v=1"></script>
 <script src="assets/app.js?v=3" defer></script>
 <script defer>
 document.addEventListener("DOMContentLoaded", function () {
@@ -70,9 +77,12 @@ document.addEventListener("DOMContentLoaded", function () {
     var m = new RegExp("[?&]" + name + "=([^&]*)").exec(location.search);
     return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "";
   }
-  var q = qs("q"), type = qs("type");
+  var q = qs("q"), type = qs("type"), country = qs("country").toUpperCase();
   if (document.getElementById("q")) document.getElementById("q").value = q;
   if (document.getElementById("type")) document.getElementById("type").value = type;
+  if (document.getElementById("country") && window.SEKDI_CC) {
+    document.getElementById("country").innerHTML = window.SEKDI_CC.options(country, "كل الدول (١٩٠)");
+  }
 
   try {
     S.loadPrograms().then(function (rows) {
@@ -80,8 +90,11 @@ document.addEventListener("DOMContentLoaded", function () {
       for (var i = 0; i < rows.length; i++) {
         var p = rows[i];
         if (type && p.type !== type) continue;
+        if (country && String(p.country || "").toUpperCase() !== country) continue;
         if (q) {
-          var hay = ((p.title || "") + " " + (p.city || "") + " " + (p.country || "")).toLowerCase();
+          var ccAr = window.SEKDI_CC ? window.SEKDI_CC.ar(p.country) : "";
+          var ccEn = window.SEKDI_CC ? window.SEKDI_CC.en(p.country) : "";
+          var hay = ((p.title || "") + " " + (p.city || "") + " " + (p.country || "") + " " + ccAr + " " + ccEn).toLowerCase();
           if (hay.indexOf(q.toLowerCase()) < 0) continue;
         }
         out.push(p);
@@ -97,7 +110,9 @@ document.addEventListener("DOMContentLoaded", function () {
         var x = out[j];
         html += '<a class="card" href="program.html?id=' + encodeURIComponent(x.id) + '">'
           + '<div class="body"><h3>' + S.esc(x.title) + '</h3>'
-          + '<p>' + S.esc(x.city || "") + (x.days ? " · " + S.ar(x.days) + " يوم" : "") + '</p>'
+          + '<p>' + (window.SEKDI_CC ? window.SEKDI_CC.flag(x.country, 18) : "")
+          + S.esc(x.city || "") + (window.SEKDI_CC && window.SEKDI_CC.ar(x.country) ? " · " + S.esc(window.SEKDI_CC.ar(x.country)) : "")
+          + (x.days ? " · " + S.ar(x.days) + " أيام" : "") + '</p>'
           + '<p style="margin-top:6px;color:var(--sand2);font-weight:800">اطلب عرض سعر</p></div></a>';
       }
       box.innerHTML = html;

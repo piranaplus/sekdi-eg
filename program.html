@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>البرنامج — سيكدي</title>
 <link rel="stylesheet" href="assets/site.css?v=2">
-<link rel="stylesheet" href="assets/v3.css?v=1">
+<link rel="stylesheet" href="assets/v3.css?v=2">
 </head>
 <body>
 
@@ -77,6 +77,7 @@
   </div>
 </footer>
 
+<script src="assets/countries.js?v=1"></script>
 <script src="assets/app.js?v=3" defer></script>
 <script defer>
 document.addEventListener("DOMContentLoaded", function () {
@@ -112,8 +113,10 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
       titleEl.textContent = p.title || "برنامج";
-      var ctry = (p.country && p.country !== "EG") ? p.country : "";
-      metaEl.textContent = [p.city, ctry, p.days ? S.ar(p.days) + " يوم" : ""].filter(Boolean).join(" · ");
+      var ctry = (window.SEKDI_CC && p.country) ? window.SEKDI_CC.ar(p.country) : "";
+      metaEl.innerHTML = [S.esc(p.city || ""),
+        ctry ? ((window.SEKDI_CC ? window.SEKDI_CC.flag(p.country, 18) : "") + S.esc(ctry)) : "",
+        p.days ? S.ar(p.days) + " أيام" : ""].filter(Boolean).join(" · ");
       detEl.textContent = p.details || "التفاصيل عند الشركة.";
       if (p.dates && p.dates.length) datesEl.textContent = "مواعيد متاحة: " + p.dates.map(function (d) { var q = String(d).slice(0, 10).split("-"); return S.ar(q.length === 3 ? q[2] + "-" + q[1] + "-" + q[0] : d); }).join(" · ");
       document.title = (p.title || "برنامج") + " — سيكدي";

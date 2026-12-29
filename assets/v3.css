@@ -92,3 +92,6 @@ section.panel,main section{margin-bottom:var(--s4)}
   .nav a.cta::before{display:none}
   .logo .nm{font-size:15px}
 }
+
+/* أعلام الدول */
+img.ccfl{width:18px !important;height:12px !important;object-fit:fill !important;display:inline-block !important;vertical-align:-2px;margin-inline-end:5px;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.16)}

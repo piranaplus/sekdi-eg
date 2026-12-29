@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لوحة الشركة — سيكدي</title>
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/v3.css?v=1">
+<link rel="stylesheet" href="assets/v3.css?v=2">
 <style>
 .tabs{flex-wrap:wrap;overflow:visible;row-gap:8px}
 .tabs .tab{flex:0 0 auto;white-space:nowrap;max-width:100%}
@@ -93,16 +93,19 @@
       <div class="f"><label>اسم البرنامج</label><input id="pTitle" required placeholder="مثال: أسوان ٤ أيام نايل كروز"></div>
       <div class="grid2">
         <div class="f"><label>المدينة</label><input id="pCity" placeholder="أسوان"></div>
-        <div class="f"><label>النوع</label>
-          <select id="pType">
-            <option value="internal">سياحة داخلية</option>
-            <option value="outbound">سياحة خارجية</option>
-            <option value="nile">نايل كروز</option>
-            <option value="cruise">كروز</option>
-            <option value="flight">طيران</option>
-            <option value="hotel">فنادق</option>
-          </select>
+        <div class="f"><label>الدولة</label>
+          <select id="pCountry"></select>
         </div>
+      </div>
+      <div class="f"><label>النوع</label>
+        <select id="pType">
+          <option value="internal">سياحة داخلية</option>
+          <option value="outbound">سياحة خارجية</option>
+          <option value="nile">نايل كروز</option>
+          <option value="cruise">كروز</option>
+          <option value="flight">طيران</option>
+          <option value="hotel">فنادق</option>
+        </select>
       </div>
       <div class="grid2">
         <div class="f"><label>عدد الأيام</label><input id="pDays" type="number" min="1" value="3" inputmode="numeric"></div>
@@ -117,6 +120,10 @@
       <div class="f"><label>صور البرنامج (لحد ٣ صور)</label><input id="pPhotos" type="file" accept="image/*" multiple></div>
       <div class="thumbs" id="thumbs"></div>
       <p class="warn" style="margin:12px 0">السعر اللي بتكتبه هنا مش بيظهر للعميل. العميل بيطلب عرض سعر، وإنت اللي بتتفق معاه.</p>
+      <label id="pContractWrap" class="hide" style="display:flex;align-items:flex-start;gap:8px;font-size:13px;margin:0 0 10px;line-height:1.7">
+        <input type="checkbox" id="pContract" style="width:auto;margin-top:3px">
+        <span>أوافق على <a href="terms.html" target="_blank" style="color:var(--sand2);font-weight:800">شروط التعاقد</a> مع سيكدي (العمولة والتحصيل ومسؤولية الشركة عن رحلاتها).</span>
+      </label>
       <button class="btn wide" id="pSave" type="submit">ابعت البرنامج للمراجعة</button>
       <button class="btn wide" id="pCancel" type="button" style="margin-top:8px;background:transparent;border:1px solid var(--line);color:var(--ink2)">إلغاء</button>
     </form>
@@ -198,6 +205,7 @@
   </noscript>
 </main>
 
+<script src="assets/countries.js?v=1"></script>
 <script>
 (function () {
   "use strict";
@@ -334,6 +342,7 @@
     for (var i = 0; i < PROGS.length; i++) {
       var p = PROGS[i], bits = [];
       if (p.city) bits.push(esc(p.city));
+      if (p.country && window.SEKDI_CC) bits.push((window.SEKDI_CC.flag(p.country, 16)) + esc(window.SEKDI_CC.ar(p.country)));
       if (p.days) bits.push(arNum(p.days) + " أيام");
       var st = PR_LABEL[p.status] || p.status || "";
       if (p.status === "pending" && p.review_status === "pending") st = "مستني المراجعة";
@@ -504,7 +513,7 @@
 
   function loadPrograms() {
     return api("/rest/v1/programs?company_id=eq." + encodeURIComponent(CO.id)
-      + "&select=id,title,city,type,days,price,child_price,status,review_status,images,dates,created_at&order=created_at.desc")
+      + "&select=id,title,city,country,type,days,price,child_price,status,review_status,images,dates,created_at&order=created_at.desc")
       .then(function (rows) { PROGS = rows || []; drawStats(); if (TAB === "pr") drawPrograms(); if (TAB === "pf") drawProfit(); });
   }
 
@@ -553,21 +562,34 @@
   }
 
   /* ---------- حفظ برنامج ---------- */
+  function needContract() {
+    var wrap = $("pContractWrap");
+    if (wrap) { if (CO && CO.contract_accepted_at) wrap.className = "hide"; else wrap.className = ""; }
+    return !!(CO && !CO.contract_accepted_at);
+  }
+  function acceptContract() {
+    if (CO.contract_accepted_at) return Promise.resolve();
+    var now = new Date().toISOString();
+    return api("/rest/v1/companies?id=eq." + encodeURIComponent(CO.id), { method: "PATCH", prefer: "return=minimal", body: JSON.stringify({ contract_accepted_at: now }) })
+      .then(function () { CO.contract_accepted_at = now; needContract(); });
+  }
+
   $("pSave").onclick = function () {
     var s = sess();
     var title = $("pTitle").value.trim();
     if (title.length < 3) { msg("اكتب اسم البرنامج.", "err"); return; }
     var price = Number($("pPrice").value || 0);
     if (!(price > 0)) { msg("اكتب سعر الفرد.", "err"); return; }
+    if (needContract() && !($("pContract") && $("pContract").checked)) { msg("وافق على شروط التعاقد الأول (علامة صح تحت).", "err"); return; }
     var dates = [];
     var dt = ($("pDates").value || "").split(/[,،\s]+/);
     for (var i = 0; i < dt.length; i++) if (/^\d{4}-\d{2}-\d{2}$/.test(dt[i])) dates.push(dt[i]);
     clearMsg();
     var btn = this; btn.disabled = true; btn.textContent = "بنحفظ…";
-    uploadPhotos(s.user.id).then(function (imgs) {
+    acceptContract().then(function () { return uploadPhotos(s.user.id); }).then(function (imgs) {
       var body = {
         company_id: CO.id, title: title,
-        type: $("pType").value, city: $("pCity").value.trim(), country: "EG",
+        type: $("pType").value, city: $("pCity").value.trim(), country: ($("pCountry") && $("pCountry").value) ? $("pCountry").value : "EG",
         days: Number($("pDays").value || 1),
         price: price, child_price: Number($("pChild").value || 0),
         details: $("pDetails").value.trim(),
@@ -586,7 +608,7 @@
       .then(function () { btn.disabled = false; btn.textContent = "ابعت البرنامج للمراجعة"; });
   };
 
-  $("newPrBtn").onclick = function () { clearMsg(); show("prForm", true); window.scrollTo(0, $("prForm").offsetTop - 60); };
+  $("newPrBtn").onclick = function () { clearMsg(); needContract(); show("prForm", true); window.scrollTo(0, $("prForm").offsetTop - 60); };
   $("pCancel").onclick = function () { show("prForm", false); };
 
   /* ---------- بوستات ---------- */
@@ -779,6 +801,8 @@
   };
 
   /* ---------- البداية ---------- */
+  if ($("pCountry") && window.SEKDI_CC) $("pCountry").innerHTML = window.SEKDI_CC.options("EG");
+
   function boot() {
     var s = sess();
     if (!s || !s.user || !s.user.id) {
@@ -789,7 +813,7 @@
       $("msg").parentNode.insertBefore(a, $("state"));
       return;
     }
-    api("/rest/v1/companies?owner=eq." + encodeURIComponent(s.user.id) + "&select=id,name,status,city,license,about,logo_url,cover_url&limit=1")
+    api("/rest/v1/companies?owner=eq." + encodeURIComponent(s.user.id) + "&select=id,name,status,city,license,about,logo_url,cover_url,contract_accepted_at&limit=1")
       .then(function (rows) {
         if (!rows || !rows.length) { show("state", false); show("noCo", true); return null; }
         CO = rows[0];
