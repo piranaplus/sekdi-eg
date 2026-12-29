@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>النقاط والرصيد — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.pt{max-width:640px;margin:0 auto;padding:18px 16px 44px}
+.h1{font-size:26px;font-weight:900;margin:8px 0 6px}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 16px;line-height:1.85}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.panel h2{font-size:17px;margin:0 0 10px}
+.bal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center;margin:0 0 14px}
+.bal b{display:block;font-size:34px;font-weight:900;color:var(--sand2)}
+.bal span{font-size:13px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border-bottom:0}
+.row .d{color:var(--muted);font-size:12.5px}
+.row .v{font-weight:900}
+.plus{color:#5FD0BC}
+.minus{color:#FF9A8C}
+.empty{color:var(--muted);font-size:13.5px;padding:8px 0}
+.warn{background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.35);border-radius:10px;padding:10px 12px;font-size:13.5px;color:#E4C25B}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></div>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="programs.html">البرامج</a><a href="account.html">حسابي</a></nav>
+</div></header>
+
+<main class="pt">
+  <h1 class="h1">النقاط والرصيد</h1>
+  <p class="sub">نقاطك من الحجوزات والاستخدام، وسجل كل حركة.</p>
+
+  <div id="msg" class="panel hide"><p class="warn" id="msgText"></p></div>
+
+  <div class="bal"><b id="bal">—</b><span>نقطة</span></div>
+
+  <section class="panel">
+    <h2>سجل الحركات</h2>
+    <div id="list"><div class="empty">بنجهّز…</div></div>
+  </section>
+
+  <section class="panel">
+    <h2>بتتحسب إزاي</h2>
+    <p style="font-size:13.5px;line-height:1.9;color:var(--ink2);margin:0">بتاخد نقاط على الحجوزات المؤكدة وعلى استخدامك للمنصة. النقاط بتتحسب عندنا وبتظهر هنا أول ما تتحرك، ومفيش أي تحويل نقاط لفلوس أو رصيد مالي على المنصة.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap row">
+    <div>سيكدي SEKDI</div>
+    <div><a href="index.html">الرئيسية</a> · <a href="account.html">حسابي</a> · <a href="about.html">عن سيكدي</a></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var U = "https://sunwvwvazcouzorfzalq.supabase.co";
+  var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
+  var SKEY = "sekdi.sess.v1";
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+  function arNum(n) {
+    var d = "٠١٢٣٤٥٦٧٨٩", out = "", t = String(n == null ? "" : n);
+    for (var i = 0; i < t.length; i++) { var c = parseInt(t.charAt(i), 10); out += (isNaN(c) ? t.charAt(i) : d.charAt(c)); }
+    return out;
+  }
+  function day(s) {
+    if (!s) return "—";
+    var p = String(s).slice(0, 10).split("-");
+    return p.length === 3 ? arNum(p[2] + "-" + p[1] + "-" + p[0]) : arNum(s);
+  }
+  function sess() { try { return JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { return null; } }
+  var REASON = {
+    booking: "حجز مؤكد", signup: "تسجيل", review: "مراجعة", referral: "دعوة صديق",
+    redeem: "استخدام نقاط", adjust: "تعديل من الإدارة"
+  };
+
+  var s = sess();
+  if (!s || !s.user || !s.user.id) {
+    $("msg").className = "panel";
+    $("msgText").innerHTML = 'لازم تسجّل دخول الأول. <a href="login.html" style="color:var(--teal);font-weight:800">دخول</a>';
+    $("bal").textContent = "—";
+    $("list").innerHTML = '<div class="empty">سجّل دخول عشان تشوف نقاطك.</div>';
+    return;
+  }
+  fetch(U + "/rest/v1/profiles?id=eq." + encodeURIComponent(s.user.id) + "&select=phone&limit=1", {
+    headers: { apikey: K, Authorization: "Bearer " + (s.access_token || K) }
+  }).then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) {
+      var phone = rows && rows[0] && rows[0].phone ? String(rows[0].phone).replace(/[^0-9]/g, "") : "";
+      if (!phone) throw new Error("no_phone");
+      return fetch(U + "/rest/v1/points_ledger?phone=eq." + encodeURIComponent(phone) + "&select=delta,reason,created_at&order=created_at.desc&limit=100", {
+        headers: { apikey: K, Authorization: "Bearer " + (s.access_token || K) }
+      }).then(function (r) { return r.ok ? r.json() : []; });
+    })
+    .then(function (rows) {
+      var total = 0, html = "";
+      for (var i = 0; i < (rows || []).length; i++) {
+        var x = rows[i], d = Number(x.delta || 0);
+        total += d;
+        html += '<div class="row"><div><b>' + esc(REASON[x.reason] || x.reason || "حركة") + '</b>'
+          + '<div class="d">' + day(x.created_at) + '</div></div>'
+          + '<div class="v ' + (d >= 0 ? "plus" : "minus") + '">' + (d >= 0 ? "+" : "") + arNum(d) + '</div></div>';
+      }
+      $("bal").textContent = arNum(total);
+      $("list").innerHTML = html || '<div class="empty">لسه مفيش نقاط. أول حجز مؤكد بيبدأ الرصيد.</div>';
+    })
+    .catch(function () {
+      $("bal").textContent = "٠";
+      $("list").innerHTML = '<div class="empty">مش قادرين نحمّل نقاطك دلوقتي. جرّب تحديث الصفحة.</div>';
+    });
+})();
+</script>
+</body>
+</html>

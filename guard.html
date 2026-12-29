@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واقي الأسعار — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.gr{max-width:640px;margin:0 auto;padding:18px 16px 44px}
+.h1{font-size:26px;font-weight:900;margin:8px 0 6px}
+.sub{color:var(--muted);font-size:14.5px;margin:0 0 16px;line-height:1.85}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.panel h2{font-size:17px;margin:0 0 10px}
+.f{margin:0 0 12px}
+.f label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px;font-weight:700}
+.f input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:var(--card);color:var(--ink)}
+.msg{display:none;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 12px;font-weight:700}
+.msg.ok{display:block;background:rgba(95,208,188,.12);color:#5FD0BC;border:1px solid rgba(95,208,188,.35)}
+.msg.err{display:block;background:rgba(255,138,122,.12);color:#FF9A8C;border:1px solid rgba(255,138,122,.35)}
+.item{border:1px solid var(--line);border-radius:14px;padding:13px;margin:0 0 10px;background:var(--card)}
+.item .t{font-size:15.5px;font-weight:900}
+.item .m{color:var(--muted);font-size:13px;margin-top:3px}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts button{border-radius:10px;padding:8px 12px;font-size:13px;font-weight:800;font-family:inherit;border:1px solid rgba(255,138,122,.4);background:rgba(255,138,122,.1);color:#FF9A8C;cursor:pointer}
+.empty{color:var(--muted);font-size:13.5px;padding:8px 0}
+.warn{background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.35);border-radius:10px;padding:10px 12px;font-size:13.5px;color:#E4C25B}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></div>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="programs.html">البرامج</a><a href="account.html">حسابي</a></nav>
+</div></header>
+
+<main class="gr">
+  <h1 class="h1">واقي الأسعار</h1>
+  <p class="sub">حدّد أقصى سعر تقدر تدفعه لوجهة معينة. بنحفظه لك، ولما تيجي عروض في الحدود دي بنعرضها لك هنا بدل ما تدور.</p>
+
+  <div id="msg" class="msg"></div>
+
+  <section class="panel" id="formPanel">
+    <h2>حدّد حدّك</h2>
+    <div class="f"><label for="kw">الوجهة أو كلمة البحث</label><input id="kw" placeholder="تركيا، أسوان، الساحل…"></div>
+    <div class="f"><label for="max">أقصى سعر للفرد (جنيه)</label><input id="max" type="number" min="0" inputmode="numeric" placeholder="مثال: 15000"></div>
+    <button class="btn wide" id="save" type="button">احفظ الواقي</button>
+    <p class="warn" style="margin:12px 0 0">السعر هنا حدّك إنت، مش سعر من سيكدي. العروض بتيجي من الشركات وإنت اللي بتختار.</p>
+  </section>
+
+  <section class="panel">
+    <h2>الواقيات بتاعتك</h2>
+    <div id="list"><div class="empty">بنجهّز…</div></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap row">
+    <div>سيكدي SEKDI</div>
+    <div><a href="index.html">الرئيسية</a> · <a href="solutions.html">حلول سيكدي</a></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var U = "https://sunwvwvazcouzorfzalq.supabase.co";
+  var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
+  var SKEY = "sekdi.sess.v1";
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+  function arNum(n) {
+    var d = "٠١٢٣٤٥٦٧٨٩", out = "", t = String(n == null ? "" : n);
+    for (var i = 0; i < t.length; i++) { var c = parseInt(t.charAt(i), 10); out += (isNaN(c) ? t.charAt(i) : d.charAt(c)); }
+    return out;
+  }
+  function money(n) { return arNum((Math.round(Number(n || 0) * 100) / 100).toFixed(2).replace(/\.00$/, "")) + " جنيه"; }
+  function msg(t, kind) { var m = $("msg"); m.className = "msg " + (kind || "err"); m.textContent = t; if (!t) m.className = "msg"; }
+  function sess() { try { return JSON.parse(localStorage.getItem(SKEY) || "null"); } catch (e) { return null; } }
+  function hdrs() {
+    var s = sess();
+    return { apikey: K, "Content-Type": "application/json", Authorization: "Bearer " + (s && s.access_token ? s.access_token : K) };
+  }
+  var s = sess();
+  var ME = { name: "عميل", phone: "" };
+  if (!s || !s.user || !s.user.id) {
+    $("formPanel").style.display = "none";
+    $("list").innerHTML = '<div class="empty">لازم تسجّل دخول الأول عشان تحفظ واقي سعر. <a href="login.html" style="color:var(--teal);font-weight:800">دخول</a></div>';
+    return;
+  }
+
+  function load() {
+    return fetch(U + "/rest/v1/price_alerts?user_id=eq." + encodeURIComponent(s.user.id) + "&select=id,keywords,max_price,status,created_at&order=created_at.desc&limit=50", { headers: hdrs() })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (!rows || !rows.length) {
+          $("list").innerHTML = '<div class="empty">مفيش واقيات لسه. حدّد أول واحد فوق.</div>';
+          return;
+        }
+        var html = "";
+        for (var i = 0; i < rows.length; i++) {
+          var a = rows[i];
+          html += '<div class="item"><div class="t">' + esc(a.keywords || "أي وجهة") + '</div>'
+            + '<div class="m">أقصى سعر للفرد: ' + money(a.max_price) + '</div>'
+            + '<div class="acts"><button data-del="' + esc(a.id) + '">امسح</button></div></div>';
+        }
+        $("list").innerHTML = html;
+        var bs = $("list").getElementsByTagName("button");
+        for (var j = 0; j < bs.length; j++) {
+          bs[j].onclick = function () {
+            var id = this.getAttribute("data-del"), self = this;
+            self.disabled = true;
+            fetch(U + "/rest/v1/price_alerts?id=eq." + encodeURIComponent(id), { method: "DELETE", headers: hdrs() })
+              .then(function (r) { if (!r.ok) throw new Error("مش قادر أمسح الواقي."); return load(); })
+              .then(function () { msg("الواقي اتمسح.", "ok"); })
+              .catch(function (e) { msg(e.message, "err"); self.disabled = false; });
+          };
+        }
+      });
+  }
+
+  $("save").onclick = function () {
+    var kw = $("kw").value.trim();
+    var max = Number($("max").value || 0);
+    if (kw.length < 2) { msg("اكتب الوجهة أو كلمة البحث.", "err"); return; }
+    if (!(max > 0)) { msg("اكتب أقصى سعر تقدر عليه.", "err"); return; }
+    msg("");
+    var btn = this; btn.disabled = true;
+    fetch(U + "/rest/v1/price_alerts", {
+      method: "POST", headers: hdrs(),
+      body: JSON.stringify({ user_id: s.user.id, name: ME.name, phone: ME.phone, keywords: kw, max_price: max })
+    }).then(function (r) {
+      if (!r.ok) throw new Error("مش قادر أحفظ الواقي دلوقتي.");
+      return load();
+    }).then(function () {
+      msg("الواقي اتحفظ. أي عرض في الحدود دي هيظهر لك.", "ok");
+      $("kw").value = ""; $("max").value = "";
+    }).catch(function (e) { msg(e.message, "err"); })
+      .then(function () { btn.disabled = false; });
+  };
+
+  load();
+  fetch(U + "/rest/v1/profiles?id=eq." + encodeURIComponent(s.user.id) + "&select=name,phone&limit=1", { headers: hdrs() })
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) {
+      var p = rows && rows[0];
+      if (p) { ME.name = p.name || "عميل"; ME.phone = String(p.phone || "").replace(/[^0-9]/g, ""); }
+    }, function () { return null; });
+})();
+</script>
+</body>
+</html>
