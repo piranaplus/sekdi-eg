@@ -88,16 +88,16 @@
     }).then(function (d) { setSess(d); return d; });
   }
 
-  function signup(phone, password, name) {
+  function signup(phone, password, name, dept) {
     return api("/auth/v1/signup", {
       method: "POST",
-      body: { email: phoneEmail(phone), password: password, data: { name: name, phone: phone } }
+      body: { email: phoneEmail(phone), password: password, data: { name: name, phone: phone, dept: dept || null } }
     }).then(function (d) {
       if (d && d.access_token) {
         setSess(d);
         return api("/rest/v1/profiles", {
           method: "POST", auth: true, prefer: "resolution=merge-duplicates",
-          body: { id: d.user.id, role: "customer", name: name, phone: phone }
+          body: { id: d.user.id, role: "customer", name: name, phone: phone, dept: dept || null }
         }).catch(function () {}).then(function () { return d; });
       }
       return login(phone, password);

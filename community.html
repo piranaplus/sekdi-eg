@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المجتمع — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v3.css?v=2">
+<style>
+.cm{max-width:620px;margin:0 auto;padding:14px 12px 40px}
+h1.h{font-size:22px;font-weight:900;margin:6px 0 4px}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 14px;line-height:1.8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin:0 0 12px}
+textarea#body{width:100%;min-height:78px;border:1px solid var(--line);border-radius:12px;background:#0F1B26;color:var(--ink);font-family:inherit;font-size:15px;padding:11px;resize:vertical}
+.acts{display:flex;gap:8px;margin-top:9px;align-items:center}
+.acts .btn{flex:1}
+.lbl{background:transparent;border:1px solid var(--line);border-radius:11px;color:var(--ink2);padding:10px 12px;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer}
+.post{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;margin:0 0 12px}
+.who{display:flex;gap:10px;align-items:center}
+.av{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#12202c;display:grid;place-items:center;font-weight:900;color:var(--gold2);flex:0 0 auto;border:1px solid var(--line);overflow:hidden;font-size:16px}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.nm{font-weight:900;font-size:14.5px}
+.meta{font-size:11.5px;color:var(--muted);margin-top:2px}
+.body{font-size:14.5px;line-height:1.9;margin-top:9px;white-space:pre-wrap;word-break:break-word}
+.pimg{width:100%;border-radius:12px;margin-top:9px;display:block}
+.dept{display:inline-block;font-size:10.5px;font-weight:800;border-radius:7px;padding:2px 7px;margin-inline-start:6px}
+.dept.ops{background:rgba(95,208,188,.14);color:#5FD0BC}
+.dept.sales{background:rgba(201,162,39,.16);color:var(--gold2)}
+.dept.none{background:rgba(255,255,255,.06);color:var(--muted)}
+.tabs{display:flex;gap:8px;margin:0 0 12px}
+.tabs button{flex:1;background:transparent;border:1px solid var(--line);border-radius:12px;color:var(--muted);padding:10px;font-size:13.5px;font-weight:900;font-family:inherit}
+.tabs button.on{background:rgba(201,162,39,.14);border-color:rgba(201,162,39,.5);color:var(--gold2)}
+input#q{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#0F1B26;color:var(--ink);font-family:inherit;font-size:14px;margin-bottom:10px}
+.person{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:0 0 9px;text-decoration:none;color:inherit}
+.person .grow{flex:1;min-width:0}
+.person .go{font-size:12px;font-weight:800;color:var(--gold2);border:1px solid rgba(201,162,39,.4);border-radius:10px;padding:7px 10px}
+.msg{display:none;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:800;margin:0 0 10px}
+.msg.ok{display:block;background:rgba(95,208,188,.12);color:#5FD0BC;border:1px solid rgba(95,208,188,.3)}
+.msg.err{display:block;background:rgba(255,138,122,.12);color:#FF9A8C;border:1px solid rgba(255,138,122,.3)}
+.empty{color:var(--muted);font-size:13.5px;padding:12px 2px;text-align:center}
+.hide{display:none !important}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></div>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="programs.html">البرامج</a><a href="chat.html">الرسايل</a><a href="account.html">حسابي</a></nav>
+</div></header>
+
+<main class="cm">
+  <h1 class="h">المجتمع</h1>
+  <p class="sub">كل اللي في سيكدي في مكان واحد — اكتب، تابع الناس، وكلّم أي حد خاص.</p>
+  <div id="msg" class="msg"></div>
+
+  <div id="needLogin" class="card hide">
+    <div class="sub" style="margin:0 0 10px">محتاج تدخل بحسابك الأول عشان تكتب وتكلّم الناس.</div>
+    <a class="btn gold wide" href="login.html">دخول</a>
+  </div>
+
+  <div id="main" class="hide">
+    <div class="card" id="composer">
+      <textarea id="body" placeholder="إيه اللي في دماغك؟"></textarea>
+      <div class="acts">
+        <button class="lbl" id="pickBtn" type="button">صورة</button>
+        <button class="btn gold" id="send" type="button">نشر</button>
+      </div>
+      <input id="file" type="file" accept="image/*" class="hide">
+      <div id="thumb" style="margin-top:9px"></div>
+    </div>
+
+    <div class="tabs">
+      <button id="tFeed" class="on" type="button">الفيد</button>
+      <button id="tPeople" type="button">الناس</button>
+    </div>
+
+    <div id="feedBox">
+      <div id="feed"><div class="empty">بنجيب البوستات…</div></div>
+    </div>
+
+    <div id="peopleBox" class="hide">
+      <input id="q" type="search" placeholder="اكتب اسم حد أو قسمه (أوبريشن / سيلز)">
+      <div id="people"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap row">
+    <div>سيكدي SEKDI</div>
+    <div><a href="index.html">الرئيسية</a> · <a href="programs.html">البرامج</a></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var U = "https://sunwvwvazcouzorfzalq.supabase.co";
+  var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
+  var SK = "sekdi.sess.v1";
+  var ME = null, FILES = [];
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+  function ar(n) {
+    var d = "٠١٢٣٤٥٦٧٨٩", t = String(n == null ? 0 : n), o = "", i, c;
+    for (i = 0; i < t.length; i++) { c = t.charAt(i); o += (c >= "0" && c <= "9") ? d.charAt(parseInt(c, 10)) : c; }
+    return o;
+  }
+  function sess() { try { return JSON.parse(localStorage.getItem(SK) || "null"); } catch (e) { return null; } }
+  function msg(t, kind) { var m = $("msg"); m.className = "msg " + (kind || "err"); m.textContent = t; setTimeout(function () { m.className = "msg"; }, 4000); }
+  function api(path, opts) {
+    opts = opts || {};
+    var s = sess();
+    var h = { apikey: K, "Content-Type": "application/json" };
+    h.Authorization = "Bearer " + (s && s.access_token ? s.access_token : K);
+    if (opts.prefer) h.Prefer = opts.prefer;
+    return fetch(U + path, { method: opts.method || "GET", headers: h, body: opts.body === undefined ? undefined : JSON.stringify(opts.body) })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var d = null; try { d = t ? JSON.parse(t) : null; } catch (e) {}
+          if (!r.ok) throw new Error((d && (d.message || d.msg || d.hint || d.error)) || ("HTTP " + r.status));
+          return d;
+        });
+      });
+  }
+  function deptChip(d) {
+    if (d === "ops") return '<span class="dept ops">أوبريشن</span>';
+    if (d === "sales") return '<span class="dept sales">سيلز</span>';
+    return "";
+  }
+  function ago(iso) {
+    var t = new Date(iso).getTime(), now = Date.now(), m = Math.floor((now - t) / 60000);
+    if (m < 1) return "دلوقتي";
+    if (m < 60) return "من " + ar(m) + " دقيقة";
+    var h = Math.floor(m / 60);
+    if (h < 24) return "من " + ar(h) + " ساعة";
+    var d = Math.floor(h / 24);
+    if (d < 7) return "من " + ar(d) + " يوم";
+    return new Date(iso).toLocaleDateString("ar-EG");
+  }
+  function avatar(name, photo, size) {
+    var st = size ? ' style="width:' + size + "px;height:" + size + 'px"' : "";
+    if (photo) return '<div class="av"' + st + '><img src="' + esc(photo) + '" alt=""></div>';
+    var ch = (name || "؟").trim().charAt(0);
+    return '<div class="av"' + st + '>' + esc(ch) + '</div>';
+  }
+
+  function loadFeed() {
+    return api("/rest/v1/community_feed?select=*&limit=40").then(function (rows) {
+      if (!rows || !rows.length) { $("feed").innerHTML = '<div class="empty">لسه مفيش بوستات. اكتب أول واحد فوق.</div>'; return; }
+      var h = "";
+      for (var i = 0; i < rows.length; i++) {
+        var p = rows[i];
+        var imgs = "";
+        for (var j = 0; j < (p.images || []).length; j++) imgs += '<img class="pimg" src="' + esc(p.images[j]) + '" alt="">';
+        h += '<div class="post"><div class="who">' + avatar(p.author_name, p.author_photo)
+          + '<div><div class="nm"><a href="profile.html?id=' + encodeURIComponent(p.author_id) + '" style="color:inherit;text-decoration:none">' + esc(p.author_name || "مستخدم") + '</a>' + deptChip(p.author_dept) + '</div>'
+          + '<div class="meta">' + ago(p.created_at) + '</div></div></div>'
+          + '<div class="body">' + esc(p.body) + '</div>' + imgs
+          + '<div class="acts" style="margin-top:10px">'
+          + (ME && ME.id !== p.author_id ? '<a class="lbl" style="flex:1;text-align:center;text-decoration:none" href="chat.html?u=' + encodeURIComponent(p.author_id) + '">رسالة</a>' : "")
+          + '<a class="lbl" style="flex:1;text-align:center;text-decoration:none" href="profile.html?id=' + encodeURIComponent(p.author_id) + '">البروفايل</a>'
+          + '</div></div>';
+      }
+      $("feed").innerHTML = h;
+    }).catch(function (e) { $("feed").innerHTML = '<div class="empty">مش قادرين نجيب البوستات: ' + esc(e.message) + '</div>'; });
+  }
+
+  function loadPeople() {
+    var q = ($("q").value || "").trim().toLowerCase();
+    return api("/rest/v1/community_people?select=id,name,photo_url,dept,about&limit=200").then(function (rows) {
+      var out = [];
+      for (var i = 0; i < (rows || []).length; i++) {
+        var p = rows[i];
+        if (ME && p.id === ME.id) continue;
+        var hay = ((p.name || "") + " " + (p.dept === "ops" ? "أوبريشن ops" : p.dept === "sales" ? "سيلز sales" : "")).toLowerCase();
+        if (q && hay.indexOf(q) < 0) continue;
+        out.push(p);
+      }
+      if (!out.length) { $("people").innerHTML = '<div class="empty">مفيش نتايج.</div>'; return; }
+      var h = "";
+      for (var j = 0; j < out.length; j++) {
+        var x = out[j];
+        h += '<div class="person">' + avatar(x.name, x.photo_url)
+          + '<div class="grow"><div class="nm">' + esc(x.name || "مستخدم") + deptChip(x.dept) + '</div>'
+          + '<div class="meta">' + esc((x.about || "").slice(0, 60)) + '</div></div>'
+          + '<a class="go" href="chat.html?u=' + encodeURIComponent(x.id) + '">رسالة</a></div>';
+      }
+      $("people").innerHTML = h;
+    }).catch(function (e) { $("people").innerHTML = '<div class="empty">مش قادرين نجيب الناس: ' + esc(e.message) + '</div>'; });
+  }
+
+  function uploadOne(file) {
+    var s = sess();
+    var ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+    var path = s.user.id + "/p-" + Date.now() + "." + ext;
+    return fetch(U + "/storage/v1/object/community/" + path, {
+      method: "POST",
+      headers: { apikey: K, Authorization: "Bearer " + s.access_token, "Content-Type": file.type || "image/jpeg", "x-upsert": "true" },
+      body: file
+    }).then(function (r) {
+      if (!r.ok) throw new Error("رفع الصورة متمش.");
+      return U + "/storage/v1/object/public/community/" + path;
+    });
+  }
+
+  $("pickBtn").onclick = function () { $("file").click(); };
+  $("file").onchange = function () {
+    FILES = [];
+    $("thumb").innerHTML = "";
+    var f = this.files && this.files[0];
+    if (!f) return;
+    FILES.push(f);
+    var im = document.createElement("img");
+    im.src = URL.createObjectURL(f);
+    im.className = "pimg";
+    im.style.maxHeight = "160px";
+    im.style.objectFit = "cover";
+    $("thumb").appendChild(im);
+  };
+
+  $("send").onclick = function () {
+    var s = sess();
+    var body = ($("body").value || "").trim();
+    if (body.length < 2) { msg("اكتب حاجة الأول.", "err"); return; }
+    var btn = this; btn.disabled = true; btn.textContent = "بننشر…";
+    var job = FILES.length ? uploadOne(FILES[0]).then(function (u) { return [u]; }) : Promise.resolve([]);
+    job.then(function (imgs) {
+      return api("/rest/v1/user_posts", { method: "POST", prefer: "return=minimal", body: { author_id: s.user.id, body: body, images: imgs } });
+    }).then(function () {
+      $("body").value = ""; $("thumb").innerHTML = ""; FILES = [];
+      msg("نزل البوست.", "ok");
+      return loadFeed();
+    }).catch(function (e) { msg(e.message || "مش قادر أنشر.", "err"); })
+      .then(function () { btn.disabled = false; btn.textContent = "نشر"; });
+  };
+
+  $("tFeed").onclick = function () { $("tFeed").className = "on"; $("tPeople").className = ""; $("feedBox").className = ""; $("peopleBox").className = "hide"; };
+  $("tPeople").onclick = function () { $("tPeople").className = "on"; $("tFeed").className = ""; $("peopleBox").className = ""; $("feedBox").className = "hide"; loadPeople(); };
+  $("q").oninput = function () { loadPeople(); };
+
+  var s = sess();
+  if (!s || !s.access_token) {
+    $("needLogin").className = "card";
+    return;
+  }
+  ME = s.user;
+  $("main").className = "";
+  loadFeed();
+})();
+</script>
+</body>
+</html>

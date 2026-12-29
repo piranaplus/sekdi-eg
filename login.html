@@ -42,6 +42,13 @@
         <div class="f"><label for="sname">الاسم</label><input id="sname" name="sname" required autocomplete="name"></div>
         <div class="f"><label for="sphone">الموبايل</label><input id="sphone" name="sphone" inputmode="tel" required autocomplete="tel" placeholder="01xxxxxxxxx"></div>
         <div class="f"><label for="spass">كلمة السر (٦ حروف على الأقل)</label><input id="spass" name="spass" type="password" required minlength="6" autocomplete="new-password"></div>
+        <div class="f"><label for="sdept">قسمك (لو متدرب أو موظف)</label>
+          <select id="sdept" name="sdept">
+            <option value="">عميل / بدون قسم</option>
+            <option value="ops">أوبريشن</option>
+            <option value="sales">سيلز</option>
+          </select>
+        </div>
         <button class="btn ghost wide" type="submit">اعمل حساب</button>
       </form>
     </div>
@@ -108,7 +115,8 @@ document.addEventListener("DOMContentLoaded", function () {
     if (phone.length < 10) { S.show(msg, "err", "اكتب رقم موبايل صحيح."); return; }
     if (pass.length < 6) { S.show(msg, "err", "كلمة السر ٦ حروف على الأقل."); return; }
     var btn = ev.target.querySelector("button"); btn.disabled = true; btn.textContent = "بنعمل الحساب…";
-    S.signup(phone, pass, name).then(function (d) { S.hide(msg); afterLogin(d); })
+    var dept = (document.getElementById("sdept") || {}).value || "";
+    S.signup(phone, pass, name, dept).then(function (d) { S.hide(msg); afterLogin(d); })
       .catch(function (e) {
         var t = (e && e.message) || "";
         if (/already|exists|registered/i.test(t)) t = "الرقم ده معمول بيه حساب قبل كده — جرّب تدخل.";

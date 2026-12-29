@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>البروفايل — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v3.css?v=2">
+<style>
+.pg{max-width:620px;margin:0 auto;padding:14px 12px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.top{display:flex;gap:14px;align-items:center}
+.av{width:74px;height:74px;border-radius:50%;object-fit:cover;background:#12202c;display:grid;place-items:center;font-weight:900;color:var(--gold2);font-size:26px;border:1px solid var(--line);overflow:hidden;flex:0 0 auto}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.nm{font-size:19px;font-weight:900;line-height:1.4}
+.meta{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.8}
+.dept{display:inline-block;font-size:11px;font-weight:800;border-radius:7px;padding:3px 8px;margin-inline-start:6px}
+.dept.ops{background:rgba(95,208,188,.14);color:#5FD0BC}
+.dept.sales{background:rgba(201,162,39,.16);color:var(--gold2)}
+.about{font-size:14px;line-height:1.9;margin-top:12px;color:var(--ink2);white-space:pre-wrap}
+.acts{display:flex;gap:8px;margin-top:12px}
+.acts .btn,.acts a{flex:1}
+.post{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}
+.post .b{font-size:14px;line-height:1.9;margin-top:6px;white-space:pre-wrap}
+.post .t{font-size:11.5px;color:var(--muted)}
+.pimg{width:100%;border-radius:10px;margin-top:8px;display:block}
+.f{margin:0 0 10px}
+.f label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:800}
+.f input,.f select,.f textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;background:#0F1B26;color:var(--ink);font-family:inherit;font-size:14.5px}
+.f textarea{min-height:74px;resize:vertical}
+.msg{display:none;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:800;margin:0 0 10px}
+.msg.ok{display:block;background:rgba(95,208,188,.12);color:#5FD0BC;border:1px solid rgba(95,208,188,.3)}
+.msg.err{display:block;background:rgba(255,138,122,.12);color:#FF9A8C;border:1px solid rgba(255,138,122,.3)}
+.empty{color:var(--muted);font-size:13.5px;padding:12px 2px;text-align:center}
+.hide{display:none !important}
+h2.sec{font-size:15px;margin:16px 0 8px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></div>
+  <nav class="nav"><a href="community.html">المجتمع</a><a href="chat.html">الرسايل</a><a href="index.html">الرئيسية</a></nav>
+</div></header>
+
+<main class="pg">
+  <div id="msg" class="msg"></div>
+  <div id="loading" class="card">بنجيب البروفايل…</div>
+
+  <div id="head" class="card hide">
+    <div class="top">
+      <div class="av" id="av"></div>
+      <div style="min-width:0">
+        <div class="nm" id="nm">—</div>
+        <div class="meta" id="mt"></div>
+      </div>
+    </div>
+    <div class="about" id="ab"></div>
+    <div class="acts" id="acts"></div>
+  </div>
+
+  <div id="edit" class="card hide">
+    <h2 class="sec" style="margin-top:0">تعديل بياناتي</h2>
+    <div class="f"><label>الصورة</label><input id="photo" type="file" accept="image/*"></div>
+    <div class="f"><label>نبذة عني</label><textarea id="about" placeholder="اكتب سطرين عنك"></textarea></div>
+    <div class="f"><label>القسم</label>
+      <select id="dept">
+        <option value="">بدون قسم</option>
+        <option value="ops">أوبريشن</option>
+        <option value="sales">سيلز</option>
+      </select>
+    </div>
+    <button class="btn gold wide" id="save" type="button">حفظ</button>
+  </div>
+
+  <h2 class="sec">بوستاته</h2>
+  <div id="posts"><div class="empty">…</div></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap row">
+    <div>سيكدي SEKDI</div>
+    <div><a href="community.html">المجتمع</a> · <a href="index.html">الرئيسية</a></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var U = "https://sunwvwvazcouzorfzalq.supabase.co";
+  var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
+  var SK = "sekdi.sess.v1";
+  var ME = null, PID = "";
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+  function ar(n) {
+    var d = "٠١٢٣٤٥٦٧٨٩", t = String(n == null ? 0 : n), o = "", i, c;
+    for (i = 0; i < t.length; i++) { c = t.charAt(i); o += (c >= "0" && c <= "9") ? d.charAt(parseInt(c, 10)) : c; }
+    return o;
+  }
+  function sess() { try { return JSON.parse(localStorage.getItem(SK) || "null"); } catch (e) { return null; } }
+  function msg(t, kind) { var m = $("msg"); m.className = "msg " + (kind || "err"); m.textContent = t; setTimeout(function () { m.className = "msg"; }, 4000); }
+  function api(path, opts) {
+    opts = opts || {};
+    var s = sess();
+    var h = { apikey: K, "Content-Type": "application/json" };
+    h.Authorization = "Bearer " + (s && s.access_token ? s.access_token : K);
+    if (opts.prefer) h.Prefer = opts.prefer;
+    return fetch(U + path, { method: opts.method || "GET", headers: h, body: opts.body === undefined ? undefined : JSON.stringify(opts.body) })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var d = null; try { d = t ? JSON.parse(t) : null; } catch (e) {}
+          if (!r.ok) throw new Error((d && (d.message || d.msg || d.hint || d.error)) || ("HTTP " + r.status));
+          return d;
+        });
+      });
+  }
+  function deptChip(d) {
+    if (d === "ops") return '<span class="dept ops">أوبريشن</span>';
+    if (d === "sales") return '<span class="dept sales">سيلز</span>';
+    return "";
+  }
+  function ago(iso) {
+    var t = new Date(iso).getTime(), m = Math.floor((Date.now() - t) / 60000);
+    if (m < 1) return "دلوقتي";
+    if (m < 60) return "من " + ar(m) + " دقيقة";
+    var h = Math.floor(m / 60);
+    if (h < 24) return "من " + ar(h) + " ساعة";
+    return "من " + ar(Math.floor(h / 24)) + " يوم";
+  }
+
+  function drawHead(p) {
+    var name = p.name || "مستخدم";
+    $("av").innerHTML = p.photo_url ? '<img src="' + esc(p.photo_url) + '" alt="">' : esc(name.charAt(0));
+    $("nm").innerHTML = esc(name) + deptChip(p.dept);
+    var bits = [];
+    if (p.role === "company") bits.push("حساب شركة");
+    if (p.created_at) bits.push("معانا من " + new Date(p.created_at).toLocaleDateString("ar-EG"));
+    $("mt").innerHTML = esc(bits.join(" · "));
+    $("ab").textContent = p.about || "";
+    var acts = "";
+    if (ME && ME.id === p.id) acts = '<button class="btn gold" id="editBtn" type="button">تعديل بياناتي</button>';
+    else if (ME) acts = '<a class="btn gold" href="chat.html?u=' + encodeURIComponent(p.id) + '">رسالة</a>';
+    else acts = '<a class="btn gold" href="login.html">دخل عشان تكلّمه</a>';
+    $("acts").innerHTML = acts;
+    if ($("editBtn")) $("editBtn").onclick = function () {
+      $("edit").className = "card";
+      $("about").value = p.about || "";
+      $("dept").value = p.dept || "";
+      window.scrollTo(0, $("edit").offsetTop - 20);
+    };
+    $("head").className = "card";
+    $("loading").className = "card hide";
+  }
+
+  function drawPosts(rows) {
+    if (!rows || !rows.length) { $("posts").innerHTML = '<div class="empty">مفيش بوستات لسه.</div>'; return; }
+    var h = "";
+    for (var i = 0; i < rows.length; i++) {
+      var p = rows[i];
+      var imgs = "";
+      for (var j = 0; j < (p.images || []).length; j++) imgs += '<img class="pimg" src="' + esc(p.images[j]) + '" alt="">';
+      h += '<div class="post"><div class="t">' + ago(p.created_at) + '</div><div class="b">' + esc(p.body) + '</div>' + imgs + '</div>';
+    }
+    $("posts").innerHTML = h;
+  }
+
+  function uploadPhoto(file) {
+    var s = sess();
+    var ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+    var path = s.user.id + "/av-" + Date.now() + "." + ext;
+    return fetch(U + "/storage/v1/object/community/" + path, {
+      method: "POST",
+      headers: { apikey: K, Authorization: "Bearer " + s.access_token, "Content-Type": file.type || "image/jpeg", "x-upsert": "true" },
+      body: file
+    }).then(function (r) {
+      if (!r.ok) throw new Error("رفع الصورة متمش.");
+      return U + "/storage/v1/object/public/community/" + path;
+    });
+  }
+
+  $("save").onclick = function () {
+    var s = sess();
+    if (!s || !s.access_token) { location.href = "login.html"; return; }
+    var btn = this; btn.disabled = true; btn.textContent = "بنحفظ…";
+    var f = $("photo").files && $("photo").files[0];
+    var job = f ? uploadPhoto(f) : Promise.resolve(null);
+    job.then(function (url) {
+      var body = { about: ($("about").value || "").trim() || null, dept: $("dept").value || null };
+      if (url) body.photo_url = url;
+      return api("/rest/v1/profiles?id=eq." + encodeURIComponent(s.user.id), { method: "PATCH", prefer: "return=minimal", body: body });
+    }).then(function () {
+      msg("اتحفظ.", "ok");
+      return boot();
+    }).catch(function (e) { msg(e.message || "مش قادر أحفظ.", "err"); })
+      .then(function () { btn.disabled = false; btn.textContent = "حفظ"; });
+  };
+
+  function boot() {
+    var s = sess();
+    ME = s && s.access_token ? s.user : null;
+    PID = (/[?&]id=([^&]+)/.exec(location.search || "") || [])[1];
+    if (PID) PID = decodeURIComponent(PID);
+    if (!PID && ME) PID = ME.id;
+    if (!PID) { $("loading").className = "card hide"; msg("افتح البروفايل من المجتمع أو من حسابك.", "err"); return; }
+    return Promise.all([
+      api("/rest/v1/community_people?select=id,name,photo_url,dept,about,role,created_at&id=eq." + encodeURIComponent(PID)),
+      api("/rest/v1/community_feed?select=*&author_id=eq." + encodeURIComponent(PID) + "&limit=30")
+    ]).then(function (res) {
+      var p = res[0] && res[0][0];
+      if (!p) { $("loading").className = "card hide"; msg("البروفايل مش موجود.", "err"); return; }
+      drawHead(p);
+      drawPosts(res[1]);
+    }).catch(function (e) {
+      $("loading").className = "card hide";
+      msg(e.message || "مش قادر أجيب البروفايل.", "err");
+    });
+  }
+
+  try { boot(); } catch (e) { msg("حصلت مشكلة في التحميل.", "err"); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الرسايل — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v3.css?v=2">
+<style>
+.ch{max-width:620px;margin:0 auto;padding:12px 12px 96px}
+h1.h{font-size:21px;font-weight:900;margin:6px 0 10px}
+.thread{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;margin:0 0 9px;text-decoration:none;color:inherit}
+.av{width:44px;height:44px;border-radius:50%;background:#12202c;display:grid;place-items:center;font-weight:900;color:var(--gold2);overflow:hidden;flex:0 0 auto;border:1px solid var(--line);font-size:16px}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.grow{flex:1;min-width:0}
+.nm{font-weight:900;font-size:14.5px}
+.lb{font-size:12.5px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm{font-size:11px;color:var(--muted);flex:0 0 auto}
+.bubble{max-width:82%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.8;margin:0 0 8px;word-break:break-word;white-space:pre-wrap}
+.mine{background:rgba(201,162,39,.16);border:1px solid rgba(201,162,39,.35);margin-inline-start:auto}
+.theirs{background:var(--card);border:1px solid var(--line)}
+.t{font-size:10.5px;color:var(--muted);margin:0 0 6px}
+.sendbar{position:fixed;bottom:0;left:0;right:0;background:rgba(10,17,24,.98);border-top:1px solid var(--line);padding:9px 10px;display:flex;gap:8px;z-index:30}
+.sendbar input{flex:1;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#0F1B26;color:var(--ink);font-family:inherit;font-size:14.5px}
+.sendbar button{background:var(--gold);border:0;border-radius:12px;color:#101820;font-weight:900;padding:0 16px;font-size:14px;font-family:inherit}
+.head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.head .back{font-size:13px;color:var(--gold2);text-decoration:none;font-weight:800}
+.msg{display:none;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:800;margin:0 0 10px}
+.msg.err{display:block;background:rgba(255,138,122,.12);color:#FF9A8C;border:1px solid rgba(255,138,122,.3)}
+.empty{color:var(--muted);font-size:13.5px;padding:14px 2px;text-align:center}
+.hide{display:none !important}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></div>
+  <nav class="nav"><a href="community.html">المجتمع</a><a href="index.html">الرئيسية</a></nav>
+</div></header>
+
+<main class="ch">
+  <div id="msg" class="msg"></div>
+
+  <div id="listBox">
+    <h1 class="h">الرسايل</h1>
+    <div id="threads"><div class="empty">بنجيب الرسايل…</div></div>
+  </div>
+
+  <div id="convBox" class="hide">
+    <div class="head">
+      <a class="back" href="chat.html">‹ كل الرسايل</a>
+      <div class="grow" id="peerName" style="font-weight:900;font-size:15px"></div>
+    </div>
+    <div id="msgs"><div class="empty">بنجيب المحادثة…</div></div>
+  </div>
+</main>
+
+<div class="sendbar hide" id="bar">
+  <input id="txt" placeholder="اكتب رسالة…" autocomplete="off">
+  <button id="send" type="button">إرسال</button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var U = "https://sunwvwvazcouzorfzalq.supabase.co";
+  var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
+  var SK = "sekdi.sess.v1";
+  var ME = null, PEER = "", TID = "", TIMER = null, LAST = "";
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+  function ar(n) {
+    var d = "٠١٢٣٤٥٦٧٨٩", t = String(n == null ? 0 : n), o = "", i, c;
+    for (i = 0; i < t.length; i++) { c = t.charAt(i); o += (c >= "0" && c <= "9") ? d.charAt(parseInt(c, 10)) : c; }
+    return o;
+  }
+  function sess() { try { return JSON.parse(localStorage.getItem(SK) || "null"); } catch (e) { return null; } }
+  function msg(t) { var m = $("msg"); m.className = "msg err"; m.textContent = t; }
+  function api(path, opts) {
+    opts = opts || {};
+    var s = sess();
+    var h = { apikey: K, "Content-Type": "application/json" };
+    h.Authorization = "Bearer " + (s && s.access_token ? s.access_token : K);
+    if (opts.prefer) h.Prefer = opts.prefer;
+    return fetch(U + path, { method: opts.method || "GET", headers: h, body: opts.body === undefined ? undefined : JSON.stringify(opts.body) })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var d = null; try { d = t ? JSON.parse(t) : null; } catch (e) {}
+          if (!r.ok) throw new Error((d && (d.message || d.msg || d.hint || d.error)) || ("HTTP " + r.status));
+          return d;
+        });
+      });
+  }
+  function clock(iso) {
+    var d = new Date(iso);
+    try { return d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return ""; }
+  }
+
+  function loadThreads() {
+    return api("/rest/v1/dm_threads?select=id,a,b,last_at,last_body&order=last_at.desc&limit=50").then(function (rows) {
+      if (!rows || !rows.length) { $("threads").innerHTML = '<div class="empty">مفيش رسايل لسه. افتح بروفايل أي حد واضغط «رسالة».</div>'; return; }
+      var others = [];
+      for (var i = 0; i < rows.length; i++) others.push(rows[i].a === ME.id ? rows[i].b : rows[i].a);
+      return api("/rest/v1/community_people?select=id,name,photo_url,dept&id=in.(" + others.join(",") + ")").then(function (ppl) {
+        var byId = {};
+        for (var j = 0; j < (ppl || []).length; j++) byId[ppl[j].id] = ppl[j];
+        var h = "";
+        for (var k = 0; k < rows.length; k++) {
+          var t = rows[k], other = t.a === ME.id ? t.b : t.a, p = byId[other] || {};
+          h += '<a class="thread" href="chat.html?u=' + encodeURIComponent(other) + '">'
+            + '<div class="av">' + (p.photo_url ? '<img src="' + esc(p.photo_url) + '" alt="">' : esc((p.name || "؟").charAt(0))) + '</div>'
+            + '<div class="grow"><div class="nm">' + esc(p.name || "مستخدم") + '</div>'
+            + '<div class="lb">' + esc(t.last_body || "") + '</div></div>'
+            + '<div class="tm">' + clock(t.last_at) + '</div></a>';
+        }
+        $("threads").innerHTML = h;
+      });
+    }).catch(function (e) { $("threads").innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+
+  function openThread() {
+    return api("/rest/v1/rpc/dm_open", { method: "POST", body: { p_other: PEER } }).then(function (tid) {
+      TID = tid;
+      return api("/rest/v1/community_people?select=id,name,photo_url,dept&id=eq." + encodeURIComponent(PEER));
+    }).then(function (rows) {
+      var p = rows && rows[0];
+      $("peerName").textContent = p ? p.name : "محادثة";
+      document.title = (p ? p.name : "محادثة") + " — سيكدي";
+      return loadMsgs();
+    }).catch(function (e) { $("msgs").innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+
+  function loadMsgs() {
+    return api("/rest/v1/dm_messages?select=id,sender,body,created_at&thread_id=eq." + encodeURIComponent(TID) + "&order=created_at.asc&limit=200").then(function (rows) {
+      var sig = (rows || []).map(function (m) { return m.id; }).join(",");
+      if (sig === LAST) return;
+      LAST = sig;
+      if (!rows || !rows.length) { $("msgs").innerHTML = '<div class="empty">ابدأ الكلام — اكتب أول رسالة تحت.</div>'; return; }
+      var h = "";
+      for (var i = 0; i < rows.length; i++) {
+        var m = rows[i], mine = m.sender === ME.id;
+        h += '<div class="bubble ' + (mine ? "mine" : "theirs") + '">' + esc(m.body) + '</div>'
+          + '<div class="t" style="text-align:' + (mine ? "left" : "right") + '">' + clock(m.created_at) + '</div>';
+      }
+      $("msgs").innerHTML = h;
+      window.scrollTo(0, document.body.scrollHeight);
+    }).catch(function () {});
+  }
+
+  $("send").onclick = function () {
+    var v = ($("txt").value || "").trim();
+    if (!v) return;
+    var btn = this; btn.disabled = true;
+    api("/rest/v1/rpc/dm_send", { method: "POST", body: { p_other: PEER, p_body: v } })
+      .then(function () { $("txt").value = ""; return loadMsgs(); })
+      .catch(function (e) { msg(e.message || "مش قادر أبعت."); })
+      .then(function () { btn.disabled = false; });
+  };
+  $("txt").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); $("send").click(); } });
+
+  var s = sess();
+  if (!s || !s.access_token) { $("threads").innerHTML = '<div class="empty">محتاج تدخل الأول. <a href="login.html" style="color:var(--gold2)">دخول</a></div>'; return; }
+  ME = s.user;
+  PEER = (/[?&]u=([^&]+)/.exec(location.search || "") || [])[1];
+  if (PEER) {
+    PEER = decodeURIComponent(PEER);
+    if (PEER === ME.id) { $("msgs").innerHTML = '<div class="empty">دي محادثتك مع نفسك.</div>'; return; }
+    $("listBox").className = "hide";
+    $("convBox").className = "";
+    $("bar").className = "sendbar";
+    openThread();
+    TIMER = setInterval(function () { if (!document.hidden) loadMsgs(); }, 12000);
+  } else {
+    loadThreads();
+  }
+})();
+</script>
+</body>
+</html>

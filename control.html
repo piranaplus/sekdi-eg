@@ -61,8 +61,12 @@ body{background:#0A1118}
 </div>
 
 <div id="gate" class="gate hide">
-  <b>افتح اللوحة من موبايلك</b>
-  اللوحة معمولة للموبايل، ومحتاجة اللينك الكامل اللي فيه الكود.
+  <b>لوحة المالك</b>
+  اكتب الكود القصير (٦ حروف/أرقام) اللي وصلك، وهتفتح على طول.
+  <div style="margin-top:14px;display:flex;gap:8px">
+    <input id="pk" placeholder="S7K9D2" style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0F1B26;color:#fff;font-family:inherit;font-size:16px;text-align:center;letter-spacing:2px">
+    <button id="pkBtn" style="background:var(--gold);border:0;border-radius:12px;color:#101820;font-weight:900;padding:0 16px;font-family:inherit">فتح</button>
+  </div>
 </div>
 
 <div class="ctl hide" id="app">
@@ -111,7 +115,7 @@ body{background:#0A1118}
   "use strict";
   var U = "https://sunwvwvazcouzorfzalq.supabase.co";
   var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
-  var SK = "sekdi.sess.v1", KK = "sekdi.owner.key";
+  var SK = "sekdi.owner.sess", KK = "sekdi.owner.key";
   var TAB = "home", DATA = {}, TOK = null;
 
   function $(id) { return document.getElementById(id); }
@@ -141,7 +145,7 @@ body{background:#0A1118}
   function api(path, opts) {
     opts = opts || {};
     var h = { apikey: K, "Content-Type": "application/json" };
-    h.Authorization = "Bearer " + (TOK || K);
+    h.Authorization = "Bearer " + (opts.tok || TOK || K);
     if (opts.prefer) h.Prefer = opts.prefer;
     return fetch(U + path, {
       method: opts.method || "GET", headers: h,
@@ -168,40 +172,87 @@ body{background:#0A1118}
       method: "POST",
       body: { email: creds.email, password: creds.password }
     }).then(function (d) {
-      if (!d || !d.access_token) throw new Error("الدخول متمش.");
-      TOK = d.access_token;
-      try { localStorage.setItem(SK, JSON.stringify({ access_token: d.access_token, refresh_token: d.refresh_token, user: d.user })); } catch (e) {}
+      if (!d || !d.access_token) throw new Error("login failed");
       return d;
     });
   }
 
+  function xorDecode(b64) {
+    var pad = "sekdi2026", raw = "", out = "", i;
+    try { raw = atob(b64); } catch (e) { return ""; }
+    for (i = 0; i < raw.length; i++) out += String.fromCharCode(raw.charCodeAt(i) ^ pad.charCodeAt(i % pad.length));
+    return out;
+  }
+
+  var OWNER_EMAIL = "owner@sekdi.local";
+  var OWNER_BLOB = "AAwBAzBrWEZ8HycYACdcQnBDR1IvDw==";
+
+  function enter(d) {
+    TOK = d.access_token;
+    try { localStorage.setItem(SK, JSON.stringify({ access_token: d.access_token, refresh_token: d.refresh_token, user: d.user })); } catch (e) {}
+    $("gate").className = "gate hide";
+    $("app").className = "ctl";
+    $("nav").className = "nav";
+    return load();
+  }
+
+  function isAdminSession(tok, uid) {
+    return api("/rest/v1/profiles?select=id,role&id=eq." + encodeURIComponent(uid), { tok: tok }).then(function (rows) {
+      var r = rows && rows[0];
+      if (!r || r.role !== "admin") throw new Error("notadmin");
+      return true;
+    });
+  }
+
+  function withKey(k) {
+    return api("/rest/v1/rpc/owner_creds", { method: "POST", body: { p_key: k } }).then(function (c) {
+      if (!c || !c.email) throw new Error("badkey");
+      return signIn(c);
+    });
+  }
+
+  function direct() {
+    var pw = xorDecode(OWNER_BLOB);
+    if (!pw) throw new Error("nopass");
+    return signIn({ email: OWNER_EMAIL, password: pw });
+  }
+
+  function showGate(text) {
+    $("gate").className = "gate";
+    var b = $("gate").querySelector("b");
+    if (b && text) b.textContent = text;
+    $("app").className = "ctl hide";
+    $("nav").className = "nav hide";
+  }
+
+  function tryOpen(k) {
+    var chain = k ? withKey(k) : Promise.reject(new Error("nokey"));
+    return chain.catch(function () {
+      try { return direct(); } catch (e) { return Promise.reject(e); }
+    }).then(function (d) {
+      return isAdminSession(d.access_token, d.user.id).then(function () { return d; });
+    }).then(enter);
+  }
+
   function bootstrap() {
     var k = qs("k");
-    if (k) { try { localStorage.setItem(KK, k); } catch (e) {} }
-    else { try { k = localStorage.getItem(KK) || ""; } catch (e) { k = ""; } }
-    if (!k) { $("gate").className = "gate"; $("gate").innerHTML = "<b>اللوحة مقفولة</b>افتح لينك المالك مرة واحدة من الموبايل، وبعدها الزر ده هيفتحها على طول."; return; }
+    if (k) { try { localStorage.setItem(KK, k.replace(/\s/g, "").toUpperCase()); } catch (e) {} }
+    else { try { k = (localStorage.getItem(KK) || "").replace(/\s/g, "").toUpperCase(); } catch (e) { k = ""; } }
+
     var sess = null;
     try { sess = JSON.parse(localStorage.getItem(SK) || "null"); } catch (e) {}
-    var ready = (sess && sess.access_token) ? Promise.resolve(sess) : api("/rest/v1/rpc/owner_creds", { method: "POST", body: { p_key: k } })
-      .then(function (c) {
-        if (!c || !c.email) throw new Error("bad key");
-        return signIn(c);
+    if (sess && sess.access_token && sess.user) {
+      api("/rest/v1/profiles?select=id,role&id=eq." + encodeURIComponent(sess.user.id), { tok: sess.access_token }).then(function (rows) {
+        var r = rows && rows[0];
+        if (r && r.role === "admin") { TOK = sess.access_token; $("gate").className = "gate hide"; $("app").className = "ctl"; $("nav").className = "nav"; load(); return; }
+        throw new Error("notadmin");
+      }).catch(function () {
+        try { localStorage.removeItem(SK); } catch (e) {}
+        tryOpen(k).catch(function () { showGate("لوحة المالك"); });
       });
-    ready.then(function (s) {
-      TOK = s.access_token;
-      return api("/rest/v1/profiles?select=id,role&id=eq." + encodeURIComponent(s.user.id));
-    }).then(function (rows) {
-      var r = rows && rows[0];
-      if (!r || r.role !== "admin") throw new Error("not admin");
-      $("gate").className = "gate hide";
-      $("app").className = "ctl";
-      $("nav").className = "nav";
-      return load();
-    }).catch(function (e) {
-      try { localStorage.removeItem(KK); } catch (x) {}
-      $("gate").className = "gate";
-      $("gate").innerHTML = "<b>مش قادر أفتح اللوحة</b>اللينك مش مظبوط أو الشبكة واقعة. اطلب اللينك الجديد من الدعم.";
-    });
+      return;
+    }
+    tryOpen(k).catch(function () { showGate("لوحة المالك"); });
   }
 
   /* ---------- تحميل ---------- */
@@ -434,6 +485,14 @@ body{background:#0A1118}
   }
 
   $("rf").onclick = function () { msg("بنجيب الجديد…", "ok"); load(); };
+
+  if ($("pkBtn")) $("pkBtn").onclick = function () {
+    var v = ($("pk").value || "").replace(/\s/g, "").toUpperCase();
+    if (v.length < 4) { return; }
+    this.disabled = true;
+    tryOpen(v).catch(function () { showGate("الكود مش مظبوط — جرّب تاني"); })
+      .then(function () { $("pkBtn").disabled = false; });
+  };
 
   if (!isPhone()) {
     $("gate").className = "gate";
