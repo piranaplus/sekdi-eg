@@ -213,7 +213,7 @@
       ["quotes", "/rest/v1/quote_requests?select=id,code,name,phone,program_title,adults,children,travel_date,notes,status,created_at&order=created_at.desc&limit=200"],
       ["host_bookings", "/rest/v1/host_bookings?select=id,code,listing_id,guest_name,guest_phone,nights,months,check_in,total,commission_pct,commission_due,commission_paid,status,created_at&order=created_at.desc&limit=200"],
       ["listings", "/rest/v1/host_listings?select=id,title,kind,governorate,area,host_name,phone,price_per_night,max_guests,rent_mode,price_month,min_months,status,photos,id_doc_path,bill_doc_path,created_at&order=created_at.desc&limit=200"],
-      ["bookings", "/rest/v1/bookings?select=id,code,total,platform_amount,company_amount,status,created_at&order=created_at.desc&limit=200"]
+      ["bookings", "/rest/v1/bookings?select=id,code,total,platform_amount,company_amount,marketer_code,marketer_cut,status,created_at&order=created_at.desc&limit=200"]
     ];
     return Promise.all(q.map(function (p) {
       return req(p[1], {}).then(function (r) {
@@ -257,9 +257,11 @@
       var b = DATA.host_bookings[i];
       if (!b.commission_paid && (b.status === "confirmed" || b.status === "done")) due += Number(b.commission_due || 0);
     }
+    var mkDue = 0;
+    for (var i2 = 0; i2 < DATA.bookings.length; i2++) mkDue += Number(DATA.bookings[i2].marketer_cut || 0);
     var cells = [
       ["شركات مستنية", coP], ["برامج مستنية", prP], ["وحدات مستنية", lsP2], ["طلبات تدريب", trN],
-      ["عروض سعر", qN], ["حجوزات مستنية", hbP], ["عمولة مستحقة", money(due)]
+      ["عروض سعر", qN], ["حجوزات مستنية", hbP], ["عمولة مستحقة", money(due)], ["مكافآت مسوّقين", money(mkDue)]
     ];
     var html = "";
     for (var k = 0; k < cells.length; k++) {
@@ -437,10 +439,26 @@
     }
     var html = '<div class="item"><div class="t">إجمالي مستحق: ' + money(totalDue) + '</div>'
       + '<div class="m">اتحصّل قبل كده: ' + money(totalPaid) + '</div></div>';
-    if (!rows.length) return html + emptyRow("مفيش عمولات على حجوزات مؤكدة لسه.");
+    if (!rows.length) { html += emptyRow("مفيش عمولات على حجوزات مؤكدة لسه."); }
     for (var k = 0; k < rows.length; k++) {
       html += '<div class="item"><div class="t">' + esc(rows[k].key) + '</div>'
         + '<div class="m">حجوزات: ' + arNum(rows[k].n) + ' · مستحق: ' + money(rows[k].due) + ' · محصّل: ' + money(rows[k].paid) + '</div></div>';
+    }
+    var mk = [], mkTotal = 0;
+    for (var m = 0; m < DATA.bookings.length; m++) {
+      var bb = DATA.bookings[m], cut = Number(bb.marketer_cut || 0);
+      if (!cut) continue;
+      mkTotal += cut;
+      var hit = null;
+      for (var j2 = 0; j2 < mk.length; j2++) if (mk[j2].code === bb.marketer_code) { hit = mk[j2]; break; }
+      if (!hit) { hit = { code: bb.marketer_code || "—", due: 0, n: 0 }; mk.push(hit); }
+      hit.due += cut; hit.n++;
+    }
+    html += '<div class="item"><div class="t">مكافآت المسوّقين (على حساب المنصة): ' + money(mkTotal) + '</div>'
+      + '<div class="m">٣٪ من إجمالي كل حجز مؤكد بكود المسوّق، بتتخصم من نصيب المنصة ومش بتزوّد أي حاجة على الشركة.</div></div>';
+    for (var q2 = 0; q2 < mk.length; q2++) {
+      html += '<div class="item"><div class="t">' + esc(mk[q2].code) + '</div>'
+        + '<div class="m">حجوزات: ' + arNum(mk[q2].n) + ' · مستحق: ' + money(mk[q2].due) + '</div></div>';
     }
     return html;
   }
