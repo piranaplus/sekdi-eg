@@ -140,6 +140,40 @@ body{padding-bottom:74px}
   </div>
 </section>
 
+
+<section class="sec" id="commSec" style="display:none">
+  <div class="wrap">
+    <h2>من المجتمع</h2>
+    <p class="sub">آخر اللي الناس كتبته في سيكدي. <a href="community.html" style="color:var(--sand2);font-weight:800">افتح المجتمع</a></p>
+    <div id="commFeed"></div>
+  </div>
+</section>
+<script>
+(function () {
+  "use strict";
+  var U = "https://sunwvwvazcouzorfzalq.supabase.co";
+  var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
+  var s = null;
+  try { s = JSON.parse(localStorage.getItem("sekdi.sess.v1") || "null"); } catch (e) {}
+  if (!s || !s.access_token) return;
+  function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  fetch(U + "/rest/v1/community_feed?select=id,body,author_name,author_photo,author_id,created_at&limit=3", { headers: { apikey: K, Authorization: "Bearer " + s.access_token } })
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) {
+      if (!rows || !rows.length) return;
+      var h = "";
+      for (var i = 0; i < rows.length; i++) {
+        var p = rows[i];
+        h += '<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px">'
+          + '<div style="font-weight:900;font-size:14px">' + esc(p.author_name || "مستخدم") + '</div>'
+          + '<div style="font-size:14px;line-height:1.9;margin-top:6px">' + esc(String(p.body).slice(0, 180)) + '</div>'
+          + '<a href="profile.html?id=' + encodeURIComponent(p.author_id) + '" style="font-size:12px;color:var(--sand2);font-weight:800;text-decoration:none">البروفايل ›</a></div>';
+      }
+      document.getElementById("commFeed").innerHTML = h;
+      document.getElementById("commSec").style.display = "block";
+    }).catch(function () {});
+})();
+</script>
 <footer class="foot">
   <div class="wrap row">
     <div>سيكدي SEKDI — منصة بتجمع برامج شركات السياحة المرخّصة في مكان واحد.</div>
