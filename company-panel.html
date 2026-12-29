@@ -140,37 +140,34 @@
     <div id="pfList"></div>
   </section>
 
-  <section id="tabPs" class="panel hide">
-    <h2>بوستاتي</h2>
-    <p class="sub" id="psSub" style="margin:0 0 12px">—</p>
-    <div id="psList"></div>
-    <button class="btn wide" id="newPsBtn" style="margin-top:6px">بوست جديد</button>
+  <section id="tabHome" class="panel hide">
+    <div style="border:1px solid var(--line);border-radius:16px;padding:12px;background:#0b1a22">
+      <textarea id="hText" rows="3" placeholder="إيه اللي في دماغك؟" style="width:100%;border:1px solid var(--line);border-radius:14px;padding:12px;font-size:15px;background:#0b1a22;color:var(--ink);resize:vertical"></textarea>
+      <div class="thumbs" id="hThumbs"></div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:10px">
+        <label for="hFiles" class="btn" style="flex:0 0 auto;padding:10px 14px;font-size:13px;cursor:pointer">صورة</label>
+        <input id="hFiles" type="file" accept="image/*" capture="environment" multiple style="display:none">
+        <button class="btn" id="hPublish" type="button" style="flex:1;padding:10px 14px;font-size:14px">نشر</button>
+      </div>
+      <button id="hOptsBtn" type="button" style="margin-top:8px;background:none;border:0;color:var(--teal);font-size:12.5px;font-weight:800;padding:4px 0">خيارات إضافية</button>
+      <div id="hOpts" class="hide" style="margin-top:8px">
+        <div class="f"><label>النوع</label>
+          <select id="hKind">
+            <option value="post">بوست</option>
+            <option value="offer">عرض أو خصم</option>
+            <option value="photo">صورة للمعرض</option>
+          </select>
+        </div>
+        <div class="f"><label>السعر (اختياري)</label><input id="hPrice" placeholder="مثال: ٤٥٠٠ جنيه للفرد"></div>
+        <div class="f"><label>اربطه ببرنامج (اختياري)</label><select id="hProg"><option value="">بدون ربط</option></select></div>
+        <div class="f"><label>ساري لحد (اختياري)</label><input id="hUntil" type="date"></div>
+      </div>
+    </div>
+    <div id="homeFeed" style="margin-top:14px"></div>
+    <p id="homeCounts" class="sub" style="margin:14px 0 0;font-size:12px;opacity:.7"></p>
   </section>
 
-  <section id="psForm" class="panel hide">
-    <h2>بوست جديد</h2>
-    <form id="psF" onsubmit="return false">
-      <div class="f"><label>النوع</label>
-        <select id="sKind">
-          <option value="post">بوست</option>
-          <option value="offer">عرض أو خصم</option>
-          <option value="photo">صورة للمعرض</option>
-        </select>
-      </div>
-      <div class="f"><label>العنوان (اختياري)</label><input id="sTitle" placeholder="مثال: رحلة أسوان الشهر الجاي"></div>
-      <div class="f"><label>النص</label><textarea id="sBody" rows="4" placeholder="اكتب اللي عايز توصله للعملاء"></textarea></div>
-      <div class="f"><label>اربطه ببرنامج (اختياري)</label><select id="sProg"><option value="">بدون ربط</option></select></div>
-      <div class="grid2">
-        <div class="f"><label>السعر / العرض (اختياري)</label><input id="sPrice" placeholder="مثال: ٤٥٠٠ جنيه للفرد"></div>
-        <div class="f"><label>ساري لحد (اختياري)</label><input id="sUntil" type="date"></div>
-      </div>
-      <div class="f"><label>صور (لحد ٣)</label><input id="sPhotos" type="file" accept="image/*" multiple></div>
-      <div class="thumbs" id="sThumbs"></div>
-      <p class="warn" style="margin:12px 0">البوست بيظهر للعملاء بعد موافقة الإدارة.</p>
-      <button class="btn wide" id="sSave" type="submit">ابعت للمراجعة</button>
-      <button class="btn wide" id="sCancel" type="button" style="margin-top:8px;background:transparent;border:1px solid var(--line);color:var(--ink2)">إلغاء</button>
-    </form>
-  </section>
+  <section id="tabAccInfo" class="hide"></section>
 
   <section id="tabSt" class="panel hide">
     <h2>كشف الحساب</h2>
@@ -207,7 +204,7 @@
   var U = "https://sunwvwvazcouzorfzalq.supabase.co";
   var K = "sb_publishable_LI0IA5GQmrqehURN5hipoQ_hCtMnXRM";
   var SKEY = "sekdi.sess.v1";
-  var TAB = "pr";
+  var TAB = "home";
   var CO = null, PROGS = [], BOOKS = [], REQS = [], POSTS = [], FILES2 = [];
   var FILES = [];
 
@@ -296,7 +293,7 @@
   function drawTabs() {
     var open = 0;
     for (var k = 0; k < REQS.length; k++) if (!REQS[k].my_offer_id) open++;
-    var tabs = [["pr", "برامجي"], ["ps", "بوستاتي"], ["st", "كشف الحساب"], ["sq", "طلبات العملاء", open], ["bk", "حجوزاتي"], ["pf", "أرباحي"], ["co", "بروفايل"]];
+    var tabs = [["home", "الرئيسية"], ["pr", "برامجي"], ["bk", "حجوزاتي"], ["acc", "حسابي"]];
     var html = "";
     for (var i = 0; i < tabs.length; i++) {
       html += '<button class="tab' + (TAB === tabs[i][0] ? " on" : "") + '" data-tab="' + tabs[i][0] + '">' + esc(tabs[i][1])
@@ -311,20 +308,18 @@
 
   function paintTabs() {
     drawTabs();
+    show("tabHome", TAB === "home");
     show("tabPr", TAB === "pr");
-    show("tabSq", TAB === "sq");
     show("tabBk", TAB === "bk");
-    show("tabPf", TAB === "pf");
-    show("tabPs", TAB === "ps");
-    show("tabSt", TAB === "st");
-    show("tabCo", TAB === "co");
+    show("tabSt", TAB === "acc");
+    show("tabCo", TAB === "acc");
+    show("tabAccInfo", TAB === "acc");
+    show("tabSq", false);
+    show("tabPf", false);
+    if (TAB === "home") drawPosts();
     if (TAB === "pr") drawPrograms();
-    if (TAB === "sq") drawRequests();
     if (TAB === "bk") drawBookings();
-    if (TAB === "pf") drawProfit();
-    if (TAB === "ps") drawPosts();
-    if (TAB === "st") drawStatement();
-    if (TAB === "co") drawProfile();
+    if (TAB === "acc") { drawStats(); drawStatement(); drawProfile(); }
   }
 
   function drawPrograms() {
@@ -603,31 +598,32 @@
     if (!CO) return Promise.resolve();
     return api("/rest/v1/company_posts?company_id=eq." + encodeURIComponent(CO.id)
       + "&select=id,kind,title,body,images,offer_price,offer_until,status,reject_reason,created_at&order=created_at.desc&limit=100")
-      .then(function (rows) { POSTS = rows || []; if (TAB === "ps") drawPosts(); });
+      .then(function (rows) { POSTS = rows || []; if (TAB === "home") drawPosts(); });
   }
 
   function drawPosts() {
-    var el = $("psList"); if (!el) return;
+    var el = $("homeFeed"); if (!el) return;
     if (!POSTS.length) {
-      $("psSub").textContent = "لسه مفيش بوستات. أول بوست يظهر هنا بعد المراجعة.";
-      el.innerHTML = "";
+      el.innerHTML = '<div class="empty">لسه مفيش بوستات. اكتب أول بوست فوق واضغط نشر.</div>';
+      if ($("homeCounts")) $("homeCounts").textContent = "";
       return;
     }
-    var live = 0, pend = 0;
-    var html = "";
+    var html = "", live = 0;
     for (var i = 0; i < POSTS.length; i++) {
       var p = POSTS[i];
-      if (p.status === "approved") live++; else if (p.status === "pending") pend++;
-      html += '<div class="pr"><b>' + esc(KIND_LABEL[p.kind] || "بوست") + (p.title ? " · " + esc(p.title) : "")
+      if (p.status === "approved") live++;
+      html += '<div class="pr"><b>' + esc(p.title || KIND_LABEL[p.kind] || "بوست")
         + ' <span class="badge ' + (PS_CLS[p.status] || "wait") + '">' + esc(PS_LABEL[p.status] || p.status) + '</span></b>'
-        + (p.body ? '<div class="m">' + esc(p.body) + '</div>' : "")
-        + (p.offer_price ? '<div class="m">' + esc(p.offer_price) + '</div>' : "")
-        + ((p.images && p.images.length) ? '<div class="m">' + arNum(p.images.length) + ' صورة</div>' : "")
+        + (p.body ? '<div class="m">' + esc(p.body) + '</div>' : "");
+      for (var j = 0; j < (p.images || []).length; j++) {
+        html += '<img src="' + esc(p.images[j]) + '" alt="" style="width:100%;border-radius:12px;margin-top:8px">';
+      }
+      html += ((p.price_text || p.offer_price) ? '<div class="m" style="color:#e9c46a;font-weight:900">' + esc(p.price_text || p.offer_price) + '</div>' : "")
         + (p.status === "rejected" && p.reject_reason ? '<div class="m">سبب الرفض: ' + esc(p.reject_reason) + '</div>' : "")
-        + '<div class="m">' + day(p.created_at) + '</div></div>';
+        + '<div class="m" style="font-size:12px;opacity:.75">' + day(p.created_at) + '</div></div>';
     }
-    $("psSub").textContent = "عندك " + arNum(POSTS.length) + " بوست · منشور " + arNum(live) + " · مستني " + arNum(pend) + ".";
     el.innerHTML = html;
+    if ($("homeCounts")) $("homeCounts").textContent = arNum(POSTS.length) + " بوست · " + arNum(live) + " منشور";
   }
 
   function uploadImages(files, uid) {
@@ -653,56 +649,62 @@
     return chain.then(function () { return out; });
   }
 
-  if ($("sPhotos")) $("sPhotos").onchange = function () {
+  if ($("hOptsBtn")) $("hOptsBtn").onclick = function () {
+    var o = $("hOpts"); if (!o) return;
+    var hidden = o.className.indexOf("hide") >= 0;
+    o.className = hidden ? "" : "hide";
+    this.textContent = hidden ? "خيارات إضافية ▴" : "خيارات إضافية";
+  };
+
+  if ($("hFiles")) $("hFiles").onchange = function () {
     FILES2 = [];
-    var th = $("sThumbs"); th.innerHTML = "";
+    var th = $("hThumbs"); if (th) th.innerHTML = "";
     var fs = this.files || [];
     for (var i = 0; i < fs.length && i < 3; i++) {
       FILES2.push(fs[i]);
       var im = document.createElement("img");
       im.src = URL.createObjectURL(fs[i]);
-      th.appendChild(im);
+      if (th) th.appendChild(im);
     }
   };
 
-  if ($("newPsBtn")) $("newPsBtn").onclick = function () {
-    clearMsg();
-    var sel = $("sProg");
-    if (sel) {
-      var h = '<option value="">بدون ربط</option>';
-      for (var i = 0; i < PROGS.length; i++) h += '<option value="' + esc(PROGS[i].id) + '">' + esc(PROGS[i].title || "برنامج") + '</option>';
-      sel.innerHTML = h;
-    }
-    show("psForm", true);
-    window.scrollTo(0, $("psForm").offsetTop - 60);
-  };
-  if ($("sCancel")) $("sCancel").onclick = function () { show("psForm", false); };
-
-  if ($("psF")) $("psF").addEventListener("submit", function (ev) {
-    ev.preventDefault();
-    var s = sess(); if (!s || !s.user) return;
-    var kind = $("sKind").value, title = $("sTitle").value.trim(), body = $("sBody").value.trim();
-    if (!title && !body && !FILES2.length) { msg("اكتب حاجة أو ارفع صورة.", "err"); return; }
-    var btn = $("sSave"); btn.disabled = true; btn.textContent = "بنحفظ…";
+  function publishPost() {
+    var s = sess();
+    if (!s || !s.user) { msg("سجّل دخول الأول.", "err"); return; }
+    var text = ($("hText").value || "").trim();
+    if (!text && !FILES2.length) { msg("اكتب حاجة أو ضيف صورة.", "err"); return; }
+    var btn = $("hPublish");
+    btn.disabled = true; btn.textContent = "بننشر…";
     clearMsg();
     uploadImages(FILES2, s.user.id).then(function (imgs) {
       var row = {
-        company_id: CO.id, kind: kind, title: title || null, body: body || null, images: imgs,
-        offer_price: $("sPrice").value.trim() || null,
-        price_text: $("sPrice").value.trim() || null,
-        program_id: ($("sProg") && $("sProg").value) ? $("sProg").value : null,
-        offer_until: $("sUntil").value || null,
+        company_id: CO.id,
+        kind: ($("hKind") ? $("hKind").value : "post"),
+        title: null,
+        body: text || null,
+        images: imgs,
+        price_text: ($("hPrice") && $("hPrice").value.trim()) ? $("hPrice").value.trim() : null,
+        offer_price: ($("hPrice") && $("hPrice").value.trim()) ? $("hPrice").value.trim() : null,
+        program_id: ($("hProg") && $("hProg").value) ? $("hProg").value : null,
+        offer_until: ($("hUntil") && $("hUntil").value) ? $("hUntil").value : null,
         status: "pending"
       };
       return api("/rest/v1/company_posts", { method: "POST", prefer: "return=minimal", body: JSON.stringify(row) });
     }).then(function () {
-      msg("البوست اتبعت للمراجعة. هيظهر في صفحتك بعد موافقة الإدارة.", "ok");
-      $("psF").reset(); FILES2 = []; $("sThumbs").innerHTML = "";
-      show("psForm", false); TAB = "ps"; paintTabs();
+      $("hText").value = "";
+      if ($("hPrice")) $("hPrice").value = "";
+      if ($("hUntil")) $("hUntil").value = "";
+      FILES2 = [];
+      if ($("hThumbs")) $("hThumbs").innerHTML = "";
+      if ($("hOpts")) $("hOpts").className = "hide";
+      if ($("hOptsBtn")) $("hOptsBtn").textContent = "خيارات إضافية";
+      msg("نزل البوست — مستني مراجعة الإدارة.", "ok");
       return loadPosts();
     }).catch(function (e) { msg(e.message || "حصلت مشكلة.", "err"); })
-      .then(function () { btn.disabled = false; btn.textContent = "ابعت للمراجعة"; });
-  });
+      .then(function () { btn.disabled = false; btn.textContent = "نشر"; });
+  }
+
+  if ($("hPublish")) $("hPublish").onclick = publishPost;
 
   /* ---------- كشف الحساب ---------- */
   function drawStatement() {
@@ -800,6 +802,8 @@
         if (CO.license) meta.push("ترخيص " + CO.license);
         $("coMeta").textContent = meta.length ? meta.join(" · ") : "—";
         show("state", false); show("coPanel", true); show("stats", true); show("tabs", true);
+        var acc = $("tabAccInfo");
+        if (acc) { var cpEl = $("coPanel"), stEl = $("stats"); if (cpEl) acc.appendChild(cpEl); if (stEl) acc.appendChild(stEl); }
         paintTabs();
         return Promise.all([loadPrograms(), loadBookings(), loadRequests(), loadPosts()]);
       })
