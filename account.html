@@ -95,6 +95,7 @@
   var SKEY = "sekdi.sess.v1";
   var TAB = "bk";
   var BK = [], QT = [], HB = [], PHONE = "";
+  var REVIEWED = {}, RATING = {};
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -191,6 +192,8 @@
     var html = "";
     for (var i = 0; i < BK.length; i++) {
       var b = BK[i];
+      var canCancel = (b.status !== "done" && b.status !== "cancelled");
+      var canReview = (b.status === "done" && b.company_id && !REVIEWED[b.id]);
       html += '<div class="item"><div class="t">' + esc(b.program_title || "برنامج")
         + ' <span class="badge ' + (BK_CLS[b.status] || "wait") + '">' + esc(BK_LABEL[b.status] || b.status || "") + '</span></div>'
         + '<div class="m">' + (b.travel_date ? "سفر " + arNum(b.travel_date) + " · " : "")
@@ -198,7 +201,16 @@
         + (b.total ? " · الإجمالي: " + money(b.total) : " · السعر عند الطلب") + '</div>'
         + '<div class="m">كود الحجز:</div><div class="code">' + esc(b.code || "—") + '</div>'
         + '<div class="acts"><a class="go" href="trip.html?code=' + encodeURIComponent(b.code || "") + '">حساب الرحلة</a>'
-        + '<a href="program.html?id=' + encodeURIComponent(b.program_id || "") + '">صفحة البرنامج</a></div></div>';
+        + '<a href="program.html?id=' + encodeURIComponent(b.program_id || "") + '">صفحة البرنامج</a></div>'
+        + (canReview ? '<div class="acts"><button class="go" type="button" data-rev="' + esc(b.id) + '">قيّم الشركة</button></div>'
+            + '<div id="rv-' + esc(b.id) + '" class="hide" style="margin-top:10px">'
+            + '<div style="font-size:24px;letter-spacing:5px;color:#E4C25B" data-stars="' + esc(b.id) + '">'
+            + '<span data-star="' + esc(b.id) + '|1" style="cursor:pointer">☆</span><span data-star="' + esc(b.id) + '|2" style="cursor:pointer">☆</span><span data-star="' + esc(b.id) + '|3" style="cursor:pointer">☆</span><span data-star="' + esc(b.id) + '|4" style="cursor:pointer">☆</span><span data-star="' + esc(b.id) + '|5" style="cursor:pointer">☆</span></div>'
+            + '<textarea id="rt-' + esc(b.id) + '" rows="2" placeholder="اكتب رأيك (اختياري)" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0F1B26;color:var(--ink);font-family:inherit"></textarea>'
+            + '<div class="acts"><button class="go" type="button" data-sendrev="' + esc(b.id) + '">ابعت التقييم</button></div></div>'
+          : '')
+        + (canCancel ? '<div class="acts"><button type="button" class="go" style="border-color:rgba(255,138,122,.4);color:#FF9A8C" data-cancel="' + esc(b.id) + '" data-code="' + esc(b.code || "") + '">إلغاء الحجز</button></div>' : '')
+        + '</div>';
     }
     $("bkList").innerHTML = html;
   }
@@ -249,7 +261,7 @@
     PHONE = (s.user.phone || "").replace(/[^0-9]/g, "");
     var jobs = [];
     jobs.push(api("/rest/v1/bookings?customer_id=eq." + encodeURIComponent(s.user.id)
-      + "&select=id,code,program_id,program_title,travel_date,status,total,adults,children,created_at&order=created_at.desc&limit=50")
+      + "&select=id,code,program_id,program_title,company_id,travel_date,status,total,adults,children,created_at&order=created_at.desc&limit=50")
       .then(function (rows) { BK = rows || []; }));
     jobs.push(api("/rest/v1/profiles?id=eq." + encodeURIComponent(s.user.id) + "&select=phone,name&limit=1")
       .then(function (rows) {
@@ -269,10 +281,76 @@
       }
       return Promise.all(q);
     }).then(function () {
+      if (BK.length) {
+        var ids = BK.map(function (x) { return x.id; }).filter(Boolean);
+        if (ids.length) {
+          return api("/rest/v1/reviews?select=booking_id&booking_id=in.(" + ids.join(",") + ")").then(function (rows) {
+            for (var i = 0; i < (rows || []).length; i++) REVIEWED[rows[i].booking_id] = 1;
+          }).catch(function () {});
+        }
+      }
+    }).then(function () {
       show("state", false); show("stats", true); show("tabs", true);
       drawStats(); paint();
     }).catch(function (e) { msg(e.message || "حصلت مشكلة.", "err"); show("state", false); });
   }
+
+  document.addEventListener("click", function (ev) {
+    var el = ev.target;
+    while (el && el !== document.body && !el.getAttribute) el = el.parentNode;
+    if (!el || !el.getAttribute) return;
+
+    var rev = el.getAttribute("data-rev");
+    if (rev) {
+      ev.preventDefault();
+      var box = document.getElementById("rv-" + rev);
+      if (box) box.className = box.className.replace("hide", "");
+      return;
+    }
+
+    var st = el.getAttribute("data-star");
+    if (st) {
+      ev.preventDefault();
+      var parts = st.split("|");
+      RATING[parts[0]] = Number(parts[1]);
+      var row = document.querySelector('[data-stars="' + parts[0] + '"]');
+      if (row) {
+        var out = "", i;
+        for (i = 1; i <= 5; i++) out += (i <= RATING[parts[0]] ? "★" : "☆");
+        row.textContent = out;
+      }
+      return;
+    }
+
+    var send = el.getAttribute("data-sendrev");
+    if (send) {
+      ev.preventDefault();
+      var r = RATING[send] || 0;
+      if (!r) { msg("اختار النجوم الأول.", "err"); return; }
+      el.disabled = true;
+      var txt = (document.getElementById("rt-" + send) || {}).value || "";
+      api("/rest/v1/rpc/review_submit", { method: "POST", body: JSON.stringify({ p_booking_id: send, p_rating: r, p_body: txt }) })
+        .then(function () { msg("شكرًا — تقييمك اتنشر.", "ok"); return boot(); })
+        .catch(function (e) {
+          var m = e.message || "";
+          if (m.indexOf("not_completed") >= 0) m = "التقييم بيتفتح بعد ما الرحلة تخلص.";
+          else if (m.indexOf("already_reviewed") >= 0) m = "إنت قيّمت الحجز ده قبل كده.";
+          else if (m.indexOf("login_required") >= 0) m = "سجّل دخول الأول.";
+          msg(m, "err"); el.disabled = false;
+        });
+      return;
+    }
+
+    var cid = el.getAttribute("data-cancel");
+    if (cid) {
+      ev.preventDefault();
+      if (!window.confirm("متأكد إنك عايز تلغي الحجز؟")) return;
+      el.disabled = true;
+      api("/rest/v1/rpc/booking_cancel", { method: "POST", body: JSON.stringify({ p_booking_id: cid }) })
+        .then(function () { msg("الحجز اتلغى.", "ok"); return boot(); })
+        .catch(function (e) { msg(e.message || "مش قادر ألغي.", "err"); el.disabled = false; });
+    }
+  });
 
   $("out").onclick = function () {
     try { localStorage.removeItem(SKEY); } catch (e) {}

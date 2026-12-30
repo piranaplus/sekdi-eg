@@ -36,6 +36,7 @@
     </div>
     <p id="cpAbout" class="sub" style="margin:14px 0 0"></p>
     <div class="stats" id="cpStats" style="display:flex;gap:10px;margin:14px 0"></div>
+    <div id="cpRating" class="panel" style="display:none;margin:0 0 12px"></div>
   </div>
 
   <div class="wrap" style="margin-top:18px">
@@ -46,6 +47,11 @@
   <div class="wrap" style="margin-top:18px">
     <h3 class="h1" style="font-size:19px;margin:0 0 8px">برامجه</h3>
     <div id="cpPrograms"><div class="empty">مفيش برامج منشورة دلوقتي.</div></div>
+  </div>
+
+  <div class="wrap" style="margin-top:18px">
+    <h3 class="h1" style="font-size:19px;margin:0 0 8px">تقييمات العملاء</h3>
+    <div id="cpReviews"><div class="empty">لسه مفيش تقييمات.</div></div>
   </div>
 
   <div class="wrap" style="margin-top:18px">
@@ -106,6 +112,7 @@ document.addEventListener("DOMContentLoaded", function () {
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(+d); }); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function day(s) { if (!s) return ""; var p = String(s).slice(0, 10).split("-"); return p.length === 3 ? ar(p[2] + "-" + p[1] + "-" + p[0]) : ar(s); }
+  function st(v) { var n = Math.round(Number(v) || 0), o = "", i; if (n < 0) n = 0; if (n > 5) n = 5; for (i = 1; i <= 5; i++) o += (i <= n ? "★" : "☆"); return o; }
 
   var CID = (location.search.match(/[?&]id=([^&]+)/) || [])[1];
   if (CID) renderCompany(decodeURIComponent(CID));
@@ -114,7 +121,7 @@ document.addEventListener("DOMContentLoaded", function () {
     var join = document.getElementById("coJoin");
     if (join) join.className = "sec hide";
     document.getElementById("coPage").className = "sec";
-    S.api("/rest/v1/public_companies?select=*&id=eq." + encodeURIComponent(cid)).then(function (rows) {
+    S.api("/rest/v1/company_profile?select=*&id=eq." + encodeURIComponent(cid)).then(function (rows) {
       var c = rows && rows[0];
       if (!c) {
         document.getElementById("cpName").textContent = "الشركة مش موجودة";
@@ -126,9 +133,19 @@ document.addEventListener("DOMContentLoaded", function () {
       var bits = [];
       if (c.city) bits.push(c.city);
       if (c.license) bits.push("ترخيص " + c.license);
+      if (c.cr_number) bits.push("سجل تجاري " + c.cr_number);
       if (c.founded_year) bits.push("من " + ar(c.founded_year));
       document.getElementById("cpMeta").textContent = bits.join(" · ");
       document.getElementById("cpAbout").textContent = c.about || "شركة سياحة مرخّصة على سيكدي.";
+      var rc = Number(c.rating_count || 0), ra = Number(c.rating_avg || 0);
+      var rb = document.getElementById("cpRating");
+      if (rb) {
+        rb.style.display = "block";
+        rb.innerHTML = rc
+          ? '<div style="display:flex;align-items:center;gap:10px"><span style="color:#E4C25B;font-size:20px;letter-spacing:2px">' + st(ra) + '</span>'
+            + '<b style="font-size:17px">' + ar(ra.toFixed(1)) + '</b><span class="sub" style="margin:0">من ' + ar(rc) + ' تقييم</span></div>'
+          : '<div class="sub" style="margin:0">لسه مفيش تقييمات — التقييم بيتفتح بعد رحلة مكتملة.</div>';
+      }
       if (c.logo_url) document.getElementById("cpLogo").innerHTML = '<img src="' + esc(c.logo_url) + '" alt="" style="width:100%;height:100%;object-fit:cover">';
       if (c.cover_url) document.getElementById("cpCover").style.background = "url(" + c.cover_url + ") center/cover";
       var fnote = document.getElementById("cpFollowNote");
@@ -166,6 +183,23 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       el.innerHTML = h;
     });
+
+    S.api("/rest/v1/public_company_reviews?select=*&company_id=eq." + encodeURIComponent(cid) + "&order=created_at.desc&limit=20").then(function (rows) {
+      var el = document.getElementById("cpReviews");
+      if (!el) return;
+      rows = rows || [];
+      if (!rows.length) return;
+      var h = "";
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        h += '<div class="panel" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center">'
+          + '<b style="font-size:14px">' + esc(r.author_name || "عميل") + '</b>'
+          + '<span style="color:#E4C25B;letter-spacing:1px">' + st(r.rating) + '</span></div>'
+          + (r.body ? '<p class="sub" style="margin:6px 0 0">' + esc(r.body) + '</p>' : '')
+          + '<div class="sub" style="margin:4px 0 0;font-size:11.5px">' + day(r.created_at) + '</div></div>';
+      }
+      el.innerHTML = h;
+    }).catch(function () {});
 
     S.api("/rest/v1/public_company_posts?select=*&company_id=eq." + encodeURIComponent(cid) + "&order=created_at.desc&limit=30").then(function (rows) {
       rows = rows || [];

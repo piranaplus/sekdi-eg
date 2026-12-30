@@ -26,6 +26,14 @@
     <p><a href="programs.html" style="color:var(--sand2);font-weight:800">← كل البرامج</a></p>
     <h2 id="title">البرنامج</h2>
     <p class="sub" id="meta"></p>
+    <a id="coLink" class="panel" href="#" style="display:none;max-width:100%;margin:0 0 14px;text-decoration:none;color:inherit;align-items:center;gap:10px">
+      <div id="coLogo" style="width:42px;height:42px;border-radius:12px;background:#0b1a22;border:1px solid #16303c;display:grid;place-items:center;flex:0 0 auto;font-weight:900;color:var(--sand2)">S</div>
+      <div style="flex:1;min-width:0">
+        <div id="coName" style="font-weight:900;font-size:15px"></div>
+        <div id="coStars" class="sub" style="margin:2px 0 0;font-size:12.5px"></div>
+      </div>
+      <span style="color:var(--sand2);font-weight:900;font-size:13px">الشركة ←</span>
+    </a>
 
     <div class="panel" style="max-width:100%;margin-bottom:16px">
       <p id="details" style="margin:0;color:var(--ink2)">بيتحمّل…</p>
@@ -82,6 +90,12 @@
 <script defer>
 document.addEventListener("DOMContentLoaded", function () {
   var S = window.SEKDI; if (!S) return;
+  function stars(v) {
+    var n = Math.round(Number(v) || 0), out = "", i;
+    if (n < 0) n = 0; if (n > 5) n = 5;
+    for (i = 1; i <= 5; i++) out += (i <= n ? "★" : "☆");
+    return out;
+  }
   var msg = document.getElementById("msg");
   var m = /[?&]id=([^&]+)/.exec(location.search);
   var id = m ? decodeURIComponent(m[1]) : "";
@@ -120,6 +134,22 @@ document.addEventListener("DOMContentLoaded", function () {
       detEl.textContent = p.details || "التفاصيل عند الشركة.";
       if (p.dates && p.dates.length) datesEl.textContent = "مواعيد متاحة: " + p.dates.map(function (d) { var q = String(d).slice(0, 10).split("-"); return S.ar(q.length === 3 ? q[2] + "-" + q[1] + "-" + q[0] : d); }).join(" · ");
       document.title = (p.title || "برنامج") + " — سيكدي";
+      if (p.company_id && p.company_name) {
+        var link = document.getElementById("coLink");
+        link.href = "company.html?id=" + encodeURIComponent(p.company_id);
+        link.style.display = "flex";
+        document.getElementById("coName").textContent = p.company_name;
+        document.getElementById("coLogo").textContent = (p.company_name || "S").trim().charAt(0);
+        S.api("/rest/v1/company_profile?select=rating_avg,rating_count,logo_url,license&id=eq." + encodeURIComponent(p.company_id)).then(function (cs) {
+          var c = cs && cs[0];
+          if (!c) return;
+          if (c.logo_url) document.getElementById("coLogo").innerHTML = '<img src="' + S.esc(c.logo_url) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:12px">';
+          var n = Number(c.rating_count || 0), avg = Number(c.rating_avg || 0);
+          document.getElementById("coStars").innerHTML = n
+            ? '<span style="color:#E4C25B;letter-spacing:1px">' + stars(avg) + '</span> ' + S.ar(avg.toFixed(1)) + ' · ' + S.ar(n) + ' تقييم'
+            : 'لسه مفيش تقييمات' + (c.license ? ' · ترخيص ' + S.esc(c.license) : '');
+        }).catch(function () {});
+      }
     }).catch(function (e) {
       detEl.textContent = "مش قادرين نحمّل البرنامج دلوقتي: " + (e && e.message ? e.message : "");
     });

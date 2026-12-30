@@ -126,6 +126,28 @@
     } catch (e) { show(box, "err", (e && e.message) || "حصلت مشكلة"); }
   }
 
+  /* ---------- جرص الإشعارات ---------- */
+  function bell() {
+    try {
+      var s = sess();
+      if (!s || !s.access_token || !s.user) return;
+      var el = document.createElement("a");
+      el.href = "notifications.html";
+      el.id = "skBell";
+      el.setAttribute("aria-label", "الإشعارات");
+      el.style.cssText = "position:fixed;top:56px;left:12px;z-index:60;width:42px;height:42px;border-radius:50%;background:#12202c;border:1px solid #1e3746;display:grid;place-items:center;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.35)";
+      el.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#E4C25B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>'
+        + '<span id="skBellN" style="position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;border-radius:10px;background:#C9A227;color:#101820;font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center;padding:0 4px;font-family:Arial"></span>';
+      document.body.appendChild(el);
+      api("/rest/v1/notifications?select=id&read_at=is.null&limit=99", { auth: true }).then(function (rows) {
+        var n = (rows || []).length;
+        var b = document.getElementById("skBellN");
+        if (b && n) { b.style.display = "flex"; b.textContent = n > 9 ? "٩+" : ar(n); }
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bell); else bell();
+
   window.SEKDI = {
     $: $, $$: $all, esc: esc, ar: ar, api: api, sess: sess, setSess: setSess,
     show: show, hide: hide, login: login, signup: signup,

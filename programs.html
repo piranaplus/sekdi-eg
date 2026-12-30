@@ -49,6 +49,22 @@
           <option value="">كل الدول (١٩٠)</option>
         </select>
       </div>
+      <div class="f">
+        <label for="from">من تاريخ</label>
+        <input id="from" name="from" type="date">
+      </div>
+      <div class="f">
+        <label for="to">لحد تاريخ</label>
+        <input id="to" name="to" type="date">
+      </div>
+      <div class="f">
+        <label for="pax">عدد الأفراد</label>
+        <input id="pax" name="pax" type="number" min="1" max="30" inputmode="numeric" placeholder="٢">
+      </div>
+      <div class="f">
+        <label for="maxp">أقصى سعر للفرد (جنيه)</label>
+        <input id="maxp" name="maxp" type="number" min="0" step="500" inputmode="numeric" placeholder="مثال: ٢٠٠٠٠">
+      </div>
       <div class="f" style="flex:0 0 auto;align-self:flex-end">
         <button class="btn gold wide" type="submit">طبّق</button>
       </div>
@@ -78,14 +94,28 @@ document.addEventListener("DOMContentLoaded", function () {
     return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : "";
   }
   var q = qs("q"), type = qs("type"), country = qs("country").toUpperCase();
+  var fromD = qs("from"), toD = qs("to"), pax = Number(qs("pax") || 0), maxP = Number(qs("maxp") || 0);
+  var WITHIN = {};
   if (document.getElementById("q")) document.getElementById("q").value = q;
   if (document.getElementById("type")) document.getElementById("type").value = type;
+  if (document.getElementById("from")) document.getElementById("from").value = fromD;
+  if (document.getElementById("to")) document.getElementById("to").value = toD;
+  if (document.getElementById("pax") && pax) document.getElementById("pax").value = pax;
+  if (document.getElementById("maxp") && maxP) document.getElementById("maxp").value = maxP;
   if (document.getElementById("country") && window.SEKDI_CC) {
     document.getElementById("country").innerHTML = window.SEKDI_CC.options(country, "كل الدول (١٩٠)");
   }
 
   try {
-    S.loadPrograms().then(function (rows) {
+    var pre = maxP
+      ? S.api("/rest/v1/rpc/programs_within", { method: "POST", body: { p_max: maxP } }).then(function (ids) {
+          WITHIN = {};
+          for (var i = 0; i < (ids || []).length; i++) WITHIN[ids[i]] = 1;
+        }).catch(function () { WITHIN = {}; })
+      : Promise.resolve();
+    pre.then(function () {
+    return S.loadPrograms();
+    }).then(function (rows) {
       var out = [];
       for (var i = 0; i < rows.length; i++) {
         var p = rows[i];
@@ -96,6 +126,24 @@ document.addEventListener("DOMContentLoaded", function () {
           var ccEn = window.SEKDI_CC ? window.SEKDI_CC.en(p.country) : "";
           var hay = ((p.title || "") + " " + (p.city || "") + " " + (p.country || "") + " " + ccAr + " " + ccEn).toLowerCase();
           if (hay.indexOf(q.toLowerCase()) < 0) continue;
+        }
+        if (fromD || toD) {
+          var ds = p.dates || [];
+          var hit = false;
+          for (var k = 0; k < ds.length; k++) {
+            var dd = String(ds[k]).slice(0, 10);
+            if (fromD && dd < fromD) continue;
+            if (toD && dd > toD) continue;
+            hit = true; break;
+          }
+          if (!hit) continue;
+        }
+        if (pax) {
+          var left = (p.seats_total == null) ? null : (Number(p.seats_total) - Number(p.seats_taken || 0));
+          if (left !== null && left < pax) continue;
+        }
+        if (maxP) {
+          if (!WITHIN || WITHIN[p.id] !== 1) continue;
         }
         out.push(p);
       }

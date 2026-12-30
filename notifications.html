@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الإشعارات — سيكدي</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v3.css?v=2">
+<style>
+.nb{max-width:620px;margin:0 auto;padding:14px 12px 40px}
+.nitem{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px;text-decoration:none;color:inherit}
+.nitem.un{border-color:rgba(201,162,39,.45);background:rgba(201,162,39,.06)}
+.nitem .t{font-weight:900;font-size:14.5px}
+.nitem .b{font-size:13px;color:var(--ink2);margin-top:5px;line-height:1.7}
+.nitem .d{font-size:11.5px;color:var(--muted);margin-top:6px}
+.empty{color:var(--muted);font-size:13.5px;padding:10px 2px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="logo" href="index.html"><span class="mk">SEKDI</span><span class="nm">سيكدي</span></a>
+  <nav class="nav"><a href="index.html">الرئيسية</a><a href="programs.html">البرامج</a><a href="account.html">حسابي</a></nav>
+</div></header>
+
+<main class="nb">
+  <h1 style="font-size:20px;margin:0 0 6px">الإشعارات</h1>
+  <p class="sub" style="margin:0 0 14px">كل اللي حصل على حسابك — حجوزات، رسايل، وتقييمات.</p>
+  <div id="msg" class="empty" style="display:none"></div>
+  <div id="list"><div class="empty">بنجيب الإشعارات…</div></div>
+</main>
+
+<script src="assets/app.js?v=4"></script>
+<script>
+(function () {
+  "use strict";
+  var S = window.SEKDI; if (!S) return;
+  var box = document.getElementById("list");
+  function ar(n) { return S.ar(n); }
+  function ago(iso) {
+    var t = new Date(iso).getTime(), m = Math.floor((Date.now() - t) / 60000);
+    if (m < 1) return "دلوقتي";
+    if (m < 60) return "من " + ar(m) + " دقيقة";
+    var h = Math.floor(m / 60);
+    if (h < 24) return "من " + ar(h) + " ساعة";
+    return "من " + ar(Math.floor(h / 24)) + " يوم";
+  }
+  var s = S.sess();
+  if (!s || !s.access_token) {
+    box.innerHTML = '<div class="empty">سجّل دخول عشان تشوف إشعاراتك. <a href="login.html" style="color:var(--sand2);font-weight:900">دخول</a></div>';
+    return;
+  }
+  S.api("/rest/v1/notifications?select=id,kind,title,body,link,read_at,created_at&order=created_at.desc&limit=60", { auth: true })
+    .then(function (rows) {
+      rows = rows || [];
+      if (!rows.length) { box.innerHTML = '<div class="empty">مفيش إشعارات لسه.</div>'; return; }
+      var h = "", unread = [];
+      for (var i = 0; i < rows.length; i++) {
+        var n = rows[i];
+        if (!n.read_at) unread.push(n.id);
+        h += '<a class="nitem' + (n.read_at ? "" : " un") + '" href="' + S.esc(n.link || "index.html") + '">'
+          + '<div class="t">' + S.esc(n.title) + '</div>'
+          + (n.body ? '<div class="b">' + S.esc(n.body) + '</div>' : '')
+          + '<div class="d">' + ago(n.created_at) + '</div></a>';
+      }
+      box.innerHTML = h;
+      if (unread.length) {
+        S.api("/rest/v1/notifications?id=in.(" + unread.join(",") + ")", {
+          method: "PATCH", prefer: "return=minimal", auth: true,
+          body: { read_at: new Date().toISOString() }
+        }).catch(function () {});
+      }
+    })
+    .catch(function (e) { box.innerHTML = '<div class="empty">' + S.esc(e.message || "مش قادرين نجيب الإشعارات.") + '</div>'; });
+})();
+</script>
+</body>
+</html>

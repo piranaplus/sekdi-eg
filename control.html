@@ -109,6 +109,13 @@ body{background:#0A1118}
 
   <section id="tabMo" class="hide">
     <div class="panel"><h2>الفلوس</h2><div id="moList"></div></div>
+    <div class="panel">
+      <h2>نسب العمولة</h2>
+      <div class="f"><label for="stPlat">عمولة المنصة على الشركات %</label><input id="stPlat" type="number" min="0" max="50" step="0.5" inputmode="decimal" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:#0F1B26;color:#fff;font-family:inherit;font-size:15px"></div>
+      <div class="f" style="margin-top:10px"><label for="stMark">نسبة المسوّق %</label><input id="stMark" type="number" min="0" max="50" step="0.5" inputmode="decimal" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:#0F1B26;color:#fff;font-family:inherit;font-size:15px"></div>
+      <div class="f" style="margin-top:10px"><label for="stHost">عمولة إيجار الملاك %</label><input id="stHost" type="number" min="0" max="50" step="0.5" inputmode="decimal" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:#0F1B26;color:#fff;font-family:inherit;font-size:15px"></div>
+      <button id="stSave" style="width:100%;margin-top:12px;background:var(--gold);border:0;border-radius:12px;color:#101820;font-weight:900;padding:12px;font-family:inherit;font-size:15px">حفظ النسب</button>
+    </div>
   </section>
 
   <section id="tabUs" class="hide">
@@ -277,8 +284,11 @@ body{background:#0A1118}
     for (var i = 0; i < (DATA.bookings || []).length; i++) { rev += Number(DATA.bookings[i].total || 0); comm += Number(DATA.bookings[i].platform_amount || 0); }
     for (var j = 0; j < (DATA.hostbookings || []).length; j++) { rev += Number(DATA.hostbookings[j].total || 0); comm += Number(DATA.hostbookings[j].commission_due || 0); }
 
+    var newBk = (DATA.bookings || []).filter(function (b) { return b.status === "new"; }).length;
+
     $("homeTiles").innerHTML =
       '<a class="tile ' + (queue ? "hot" : "") + '" href="#" data-go="home"><div class="n">' + ar(queue) + '</div><div class="l">مستني موافقتك</div></a>'
+      + '<a class="tile ' + (newBk ? "hot" : "") + '" href="#" data-go="mo"><div class="n">' + ar(newBk) + '</div><div class="l">حجوزات جديدة</div></a>'
       + '<a class="tile" href="#" data-go="co"><div class="n">' + ar((DATA.companies || []).length) + '</div><div class="l">شركات مسجّلة</div></a>'
       + '<a class="tile" href="#" data-go="mo"><div class="n">' + money(comm) + '</div><div class="l">عمولة المنصة</div></a>'
       + '<a class="tile" href="#" data-go="us"><div class="n">' + ar((DATA.users || []).length) + '</div><div class="l">مستخدمين</div></a>';
@@ -394,6 +404,7 @@ body{background:#0A1118}
       mh += '<h2 style="margin-top:14px">حجوزات الشركات</h2>';
       for (var g = 0; g < bh.length; g++) {
         mh += '<div class="row"><span>' + esc(bh[g].code || "") + ' · ' + esc(bh[g].program_title || "")
+          + (bh[g].status === "cancelled" ? ' <span class="chip bad">ملغي</span>' : bh[g].status === "done" ? ' <span class="chip ok">خلص</span>' : bh[g].status === "new" ? ' <span class="chip wait">جديد</span>' : '')
           + '<br><small style="color:var(--muted)">عمولة ' + money(bh[g].platform_amount) + ' · صافي ' + money(bh[g].company_amount) + '</small></span>'
           + '<span>' + money(bh[g].total) + '</span></div>';
       }
@@ -408,6 +419,12 @@ body{background:#0A1118}
       }
     }
     $("moList").innerHTML = mh;
+
+    /* نسب العمولة */
+    var sg = DATA.settings || {};
+    if ($("stPlat") && document.activeElement !== $("stPlat")) $("stPlat").value = (sg.platform_commission == null ? "" : sg.platform_commission);
+    if ($("stMark") && document.activeElement !== $("stMark")) $("stMark").value = (sg.marketer_rate == null ? "" : sg.marketer_rate);
+    if ($("stHost") && document.activeElement !== $("stHost")) $("stHost").value = (sg.host_commission == null ? "" : sg.host_commission);
 
     /* المستخدمين */
     var uh = "";
@@ -483,6 +500,24 @@ body{background:#0A1118}
   }
 
   $("rf").onclick = function () { msg("بنجيب الجديد…", "ok"); load(); };
+
+  if ($("stSave")) $("stSave").onclick = function () {
+    var b = this;
+    var plat = $("stPlat").value, mark = $("stMark").value, host = $("stHost").value;
+    b.disabled = true; b.textContent = "بنحفظ…";
+    rpc("owner_settings_set", {
+      p_token: TOKEN,
+      p_platform: plat === "" ? null : Number(plat),
+      p_marketer: mark === "" ? null : Number(mark),
+      p_host: host === "" ? null : Number(host)
+    }).then(function (d) {
+      if (d && d.settings) DATA.settings = d.settings;
+      msg("النسب اتحفظت.", "ok");
+      return load();
+    }).catch(function (e) {
+      msg(e.message || "مش قادر أحفظ.", "err");
+    }).then(function () { b.disabled = false; b.textContent = "حفظ النسب"; });
+  };
 
   $("bindBtn").onclick = function () {
     var b = this; b.disabled = true; b.textContent = "بتم الربط…";

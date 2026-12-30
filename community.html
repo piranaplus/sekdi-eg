@@ -244,11 +244,12 @@ input#q{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--l
   $("q").oninput = function () { loadPeople(); };
 
   var s = sess();
-  if (!s || !s.access_token) {
-    $("needLogin").className = "card";
-    return;
+  ME = (s && s.access_token && s.user) ? s.user : null;
+  if (!ME) {
+    var c = $("composer");
+    if (c) c.innerHTML = '<div class="sub" style="margin:0 0 10px">الفيد مفتوح لأي حد يقرأ. عشان تكتب أو تكلّم حد، دخّل بحسابك.</div><a class="btn gold wide" href="login.html" style="display:block;text-align:center;text-decoration:none;padding:11px;border-radius:12px">دخول</a>';
+    $("needLogin").className = "card hide";
   }
-  ME = s.user;
   $("main").className = "";
   loadFeed();
 })();
